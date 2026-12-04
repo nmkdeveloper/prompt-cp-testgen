@@ -71,3 +71,8 @@ Think of candidate selection as a set-cover problem over:
 - redundancy reduction
 
 Correctness is a hard constraint, not a score bonus.
+
+
+## Requested difficulty mode
+
+Follow [`docs/DIFFICULTY_MODES.md`](DIFFICULTY_MODES.md) as the authoritative policy. `AUTO` is the default. When the user explicitly requests maximum difficulty/maximum limits, switch to `MAX`: skip a smooth size ramp, generate the principal stress cases at each subtask's own effective maximum limits, and retain a separately audited family of applicable special/edge cases. Keep samples first and end every subtask with maximum-boundary tests.

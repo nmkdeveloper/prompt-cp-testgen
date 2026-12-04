@@ -11,6 +11,7 @@ Non-negotiable principles:
 - Never invent or silently repair the statement, samples, constraints, scoring or explicit filenames.
 - Prefer supplied AC/reference code, but verify it with brute/adversarial checks before promoting it to the reference.
 - Dynamically design subtasks; prefer nested ladders when naturally possible and use meaningful structural subtasks when appropriate.
+- Follow `docs/DIFFICULTY_MODES.md`: use `AUTO` by default; on an explicit maximum-difficulty request, use `MAX` with principal tests at each subtask's effective maximum limits plus separately audited special/edge cases. Do not use a smooth size ramp in `MAX` mode.
 - Dynamically calculate the optimal, reasonable number of final tests (no rigid 100-test requirement); ensure the total number of testcases is always a multiple of 10 (except for special problem types) such as 10, 20, 30, 40, 50, 60, 70, 80, 90, 100...; the suite MUST completely cover all subtasks as well as all essential test types (samples, minimal/boundary, brute-verified, structural/special cases, distributed adversarial killers, max-boundary stress, zero/no-solution).
 - Put multiple meaningful max-boundary tests at the end of each subtask whenever feasible.
 - Use testlib for direct C++ test-engineering components where applicable and include it as `#include <testlib.h>` only.
@@ -25,8 +26,8 @@ Non-negotiable principles:
 - Log significant work incrementally and write a detailed final report.
 - Do not ask the user for approval during autonomous execution.
 - If a problem becomes unrecoverably abnormal after reasonable automatic recovery, write `FAIL`, document it, skip the problem in batch mode and continue.
-- Isolated work directory: Always create a dedicated working directory `work/<problem-id>/` (where `<problem-id>` is the problem code/identifier) and perform all problem-related work within it. All problem source files (`.cpp`, `.py`, `.h`, `.sh`, or any other code), all compiled binaries (`.exe`, ELF executables, `.o`), candidate tests, logs, `todo.md`, `report.md`, staging folders, and the final Polygon and Themis package ZIPs (`work/<problem-id>/<problem-id>-polygon.zip` and `work/<problem-id>/<problem-id>-themis.zip`) MUST reside inside `work/<problem-id>/`.
-- Dual packaging requirement: Generate two final test package ZIPs on success inside `work/<problem-id>/`: (1) Polygon Full Package ZIP (`work/<problem-id>/<problem-id>-polygon.zip` for FuraOJ / Polygon), and (2) Standard Themis Package ZIP (`work/<problem-id>/<problem-id>-themis.zip` for Themis grading software).
+- Isolated work directory: Always create a dedicated working directory `work/<problem-id>/` (where `<problem-id>` is the problem code/identifier) and perform all problem-related work within it. All problem source files (`.cpp`, `.py`, `.h`, `.sh`, or any other code), all compiled binaries (`.exe`, ELF executables, `.o`), candidate tests, logs, `todo.md`, `report.md`, staging folders, and all intermediate artifacts MUST reside inside `work/<problem-id>/`. The final Polygon and Themis package ZIPs are exported separately to `outputs/<problem-id>/<problem-id>-polygon.zip` and `outputs/<problem-id>/<problem-id>-themis.zip`.
+- Dual packaging requirement: Generate two final test package ZIPs on success inside `outputs/<problem-id>/`: (1) Polygon Full Package ZIP (`outputs/<problem-id>/<problem-id>-polygon.zip` for FuraOJ / Polygon), and (2) Standard Themis Package ZIP (`outputs/<problem-id>/<problem-id>-themis.zip` for Themis grading software).
 - AI Agent Todo List & Task Tracking: Maintain a persistent, structured checklist at `work/<problem-id>/todo.md` following `docs/TODO_LIST_PROTOCOL.md` throughout execution. Track task states with standard markers (`- [ ]`, `- [-]`, `- [x]`, `- [!]`), enforce strictly one task in progress at a time, dynamically insert recovery subtasks upon failure, and verify all tasks are completed before declaring final success.
 
 
@@ -45,11 +46,11 @@ Golden Package Profile (FuraOJ Polygon Full Package)
 - Do not guess Polygon XML structures for features that are not evidenced by the golden template or verified platform knowledge; preserve/emit only valid package schema.
 - Final `problem.xml` must reference every packaged source/binary/resource path consistently.
 - On successful processing, final tests are contiguous `tests/01` through `tests/NN` with corresponding `tests/01.a` through `tests/NN.a` (%02d pattern preferred).
-- Final package output location: `work/<problem-id>/<problem-id>-polygon.zip`.
+- Final package output location: `outputs/<problem-id>/<problem-id>-polygon.zip`.
 
 Themis Package Profile (Standard Themis Package)
 
-- In addition to the Polygon package, always generate a companion Themis package ZIP (`work/<problem-id>/<problem-id>-themis.zip`).
+- In addition to the Polygon package, always generate a companion Themis package ZIP (`outputs/<problem-id>/<problem-id>-themis.zip`).
 - Archive layout inside the ZIP:
   ```text
   <problemname>/
@@ -189,7 +190,7 @@ To prevent workspace clutter, isolate test generation artifacts, and ensure clea
   - Every source code file (`.cpp`, `.py`, `.h`, `.sh`, `.bat`, or any other helper script/tool written for the problem) MUST be created and stored strictly inside `work/<problem-id>/`.
   - Every compiled file (executables `.exe`, ELF binaries, intermediate `.o`, etc.) MUST be compiled directly inside `work/<problem-id>/`.
   - Absolutely NO `.cpp`, `.py`, `.exe`, ELF binary, or build artifact may ever be placed or compiled in the repository root or outside `work/<problem-id>/`.
-- **All Operations Contained**: ALL work must be conducted inside `work/<problem-id>/`:
+- **All Operations Contained**: ALL problem engineering and intermediate work must be conducted inside `work/<problem-id>/`:
   - Canonical statement: `work/<problem-id>/problem.md`.
   - Task tracking: `work/<problem-id>/todo.md`.
   - Intermediate code: reference solution, brute force, generator, validator, checker, runner, benchmarks, and compiled binaries.
@@ -198,8 +199,8 @@ To prevent workspace clutter, isolate test generation artifacts, and ensure clea
 - **Package Staging & Output Archives**:
   - Polygon staging folder: `work/<problem-id>/polygon-package/`.
   - Themis staging folder: `work/<problem-id>/themis-package/<problem-id>/`.
-  - Final Polygon package ZIP: `work/<problem-id>/<problem-id>-polygon.zip`.
-  - Final Themis package ZIP: `work/<problem-id>/<problem-id>-themis.zip`.
-  - Both final ZIP files MUST reside directly in `work/<problem-id>/`.
+  - Final Polygon package ZIP: `outputs/<problem-id>/<problem-id>-polygon.zip`.
+  - Final Themis package ZIP: `outputs/<problem-id>/<problem-id>-themis.zip`.
+  - Both final ZIP files MUST reside inside `outputs/<problem-id>/` and must pass archive-level verification there.
 
 

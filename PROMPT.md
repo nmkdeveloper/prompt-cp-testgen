@@ -22,6 +22,8 @@ Use an agent-generated protected runner with 1 GiB RAM and enforced hard time li
 
 Apply token economy in all generated code: write dense, compact code (multiple statements per line where practical) and concise variable/function names to conserve token budget. Add code comments only to functions that genuinely require explanation; when commenting, state strictly core logic, received inputs, and return value, and write all comments exclusively in English.
 
+Read `docs/DIFFICULTY_MODES.md` and determine the requested difficulty mode. Use `AUTO` unless the user explicitly requests maximum difficulty/maximum limits; in that case use `MAX`, drive principal stress tests directly to each subtask's own maximum valid limits instead of a smooth size ramp, and retain separately audited special/edge cases. Record the mode and per-subtask maximum-limit evidence in the report.
+
 Design a dynamic number of meaningful subtasks. If the problem already has useful subtasks, analyze and preserve them. If it has none, create the best meaningful decomposition you can using constraints, algorithmic thresholds, structural properties, mathematical properties and special cases. Prefer nested ladders when naturally possible. Every subtask should end with multiple maximum-boundary tests when feasible.
 
 Generate a large candidate pool. Verify candidates with validator, brute/reference differential checks, wrong-solution execution and benchmark analysis. Dynamically calculate and select the optimal, reasonable number of final tests on success, ensuring the total test count is always a multiple of 10 (e.g. 10, 20, 30, 40, 50, 60, 70, 80, 90, 100...) except for special problem types (no rigid 100-test requirement; must completely cover all subtasks and essential test types). Samples must come first. Do not manually edit any `.in` or `.out`; fix source and regenerate.
@@ -38,7 +40,7 @@ Log every significant operation immediately. Write a detailed final report with 
 
 If, after reasonable automatic recovery, a problem remains impossible to verify or generate correctly, write the literal `FAIL` in the report, skip that problem and continue to the next problem in batch mode. Never fabricate success.
 
-Dual final packaging requirement: On success, generate TWO final package ZIPs inside `work/<problem-id>/`: (1) a clean Polygon Full Package ZIP (`work/<problem-id>/<problem-id>-polygon.zip`), and (2) a standard Themis Package ZIP (`work/<problem-id>/<problem-id>-themis.zip` containing `<problemname>/TEST[ID]/<problemname>.<ext>`). Internal analysis, logs, candidate pools and provenance remain inside `work/<problem-id>/` but outside the final ZIPs unless explicitly required.
+Dual final packaging requirement: On success, generate TWO final package ZIPs inside `outputs/<problem-id>/`: (1) a clean Polygon Full Package ZIP (`outputs/<problem-id>/<problem-id>-polygon.zip`), and (2) a standard Themis Package ZIP (`outputs/<problem-id>/<problem-id>-themis.zip` containing `<problemname>/TEST[ID]/<problemname>.<ext>`). Internal analysis, logs, candidate pools and provenance remain inside `work/<problem-id>/` but outside the final ZIPs unless explicitly required.
 
 
 ## FuraOJ importer and golden-package study
@@ -108,6 +110,6 @@ For every problem:
 - Perform all test engineering inside `work/<problem-id>/`: statement reconstruction (`problem.md`), task tracking (`todo.md`), candidate tests, and execution logs.
 - All problem source code files (`.cpp`, `.py`, `.h`, `.sh`, `.bat`) and all compiled binaries/executables (`.exe`, ELF binaries, `.o`) MUST be written, compiled, and executed exclusively inside `work/<problem-id>/`. Never leave source files or compiled binaries in the repository root.
 - Stage packages cleanly in `work/<problem-id>/polygon-package/` and `work/<problem-id>/themis-package/<problem-id>/`.
-- Export final packages to `work/<problem-id>/<problem-id>-polygon.zip` and `work/<problem-id>/<problem-id>-themis.zip`.
+- Export the verified final packages to `outputs/<problem-id>/<problem-id>-polygon.zip` and `outputs/<problem-id>/<problem-id>-themis.zip`.
 
 

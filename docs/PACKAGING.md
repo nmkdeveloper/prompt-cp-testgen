@@ -2,9 +2,17 @@
 
 ## Dual packaging requirement
 
-Every successful problem run generates two distinct distribution archives directly inside `work/<problem-id>/`:
-1. **Polygon Full Package ZIP**: `work/<problem-id>/<problem-id>-polygon.zip` (for FuraOJ / Polygon).
-2. **Standard Themis Package ZIP**: `work/<problem-id>/<problem-id>-themis.zip` (for Themis grading software).
+Every successful problem run generates two distinct distribution archives directly inside `outputs/<problem-id>/`:
+1. **Polygon Full Package ZIP**: `outputs/<problem-id>/<problem-id>-polygon.zip` (for FuraOJ / Polygon).
+2. **Standard Themis Package ZIP**: `outputs/<problem-id>/<problem-id>-themis.zip` (for Themis grading software).
+
+## Output directory and export sequence
+
+- Keep all problem-specific source code, executables, candidate tests, logs, reports, and package staging trees under `work/<problem-id>/`.
+- Create `outputs/<problem-id>/` only for final distributable artifacts (and a concise delivery manifest if useful).
+- Do not place final ZIPs in the repository root or leave the canonical deliverables only in `work/`.
+- Build both staging trees under `work/<problem-id>/`, run the offline verifier against the staged package contents, create the ZIPs in `outputs/<problem-id>/`, then run the archive-level verifier against those exact output ZIPs.
+- Mark the run successful only after both output ZIPs pass verification. Record their exact paths, sizes, and SHA-256 hashes in `work/<problem-id>/report.md`. If either package fails, do not publish a successful final ZIP; record `FAIL` and the reason.
 
 ## Clean build
 

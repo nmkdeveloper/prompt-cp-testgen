@@ -64,6 +64,9 @@ Before declaring a Polygon package successful, the agent must check every applic
 - [ ] ZERO redundant newlines (no consecutive empty lines `\n\n`) and exactly one terminating newline at EOF.
 - [ ] Every final test passes validation.
 - [ ] Every subtask ends with max-boundary tests when feasible.
+- [ ] Difficulty mode is recorded as `AUTO` or `MAX`.
+- [ ] If `MAX` was requested: each subtask reports its effective maximum valid limits and test IDs that reach them; incompatible limit combinations are explained.
+- [ ] Applicable special/edge families (minimum/singleton, duplicates/ties, zero/no-solution, degenerate structures, extreme values, and problem-specific cases) are audited separately from maximum-size stress tests.
 - [ ] Killer tests are distributed across the suite.
 - [ ] Answer duplication is minimized without weakening coverage.
 - [ ] Natural zero/no-solution cases are represented when applicable.
@@ -106,8 +109,9 @@ Before declaring a Polygon package successful, the agent must check every applic
 - [ ] Isolated problem work directory created (`work/<problem-id>/`).
 - [ ] Clean staging directories inside work folder (`work/<problem-id>/polygon-package/` and `work/<problem-id>/themis-package/<problem-id>/`).
 - [ ] Allowlist packaging only.
-- [ ] Polygon Full Package ZIP created inside work folder (`work/<problem-id>/<problem-id>-polygon.zip`).
-- [ ] Themis Package ZIP created inside work folder (`work/<problem-id>/<problem-id>-themis.zip`).
+- [ ] Polygon Full Package ZIP created inside output folder (`outputs/<problem-id>/<problem-id>-polygon.zip`).
+- [ ] Themis Package ZIP created inside output folder (`outputs/<problem-id>/<problem-id>-themis.zip`).
 - [ ] Themis archive contains `<problemname>/TEST[ID]/<problemname>.<ext>` hierarchy.
 - [ ] Themis test files match Polygon tests byte-for-byte with strict whitespace conformity.
-- [ ] Both ZIPs inside `work/<problem-id>/` can be reopened and pass offline package verification without errors.
+- [ ] Both ZIPs inside `outputs/<problem-id>/` can be reopened and pass offline package verification without errors.
+- [ ] Output paths, byte sizes and SHA-256 hashes are recorded in `work/<problem-id>/report.md`.

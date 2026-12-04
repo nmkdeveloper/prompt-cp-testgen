@@ -2,6 +2,12 @@
 
 A specification-first, autonomous competitive-programming test-engineering skill bundle for Antigravity and Cursor. It reconstructs problems from PDFs/images/files, verifies supplied solutions, designs dynamic subtasks, generates and audits tests, benchmarks code, and produces clean Polygon packages.
 
+## v2.5.0 — MAX difficulty mode and output export
+
+- Added explicit `AUTO` and `MAX` testcase-generation modes. `MAX` is activated only when requested and drives principal stress tests to each subtask's effective maximum valid limits, while preserving a separately audited special-case suite.
+- Kept source, binaries, intermediate tests, logs, reports and staging under `work/<problem-id>/`; exported only verified Polygon and Themis ZIPs to `outputs/<problem-id>/`.
+- Added output archive verification, SHA-256 reporting, and max-limit evidence to the report/checklist.
+
 ## Important architectural change
 
 This bundle intentionally ships **no pre-written runtime Python/C++ implementation** for the protected runner, generators, validators, checkers, brute solvers, benchmark executables, or solution runners.
@@ -53,18 +59,31 @@ Select optimal final tests
         ↓
 Final audit
         ↓
-Clean Polygon & Themis ZIPs (in work/<problem-id>/)
+Clean Polygon & Themis ZIPs (in outputs/<problem-id>/)
 ```
 
 ## Isolated Work Directory Hierarchy
 
-For every target problem, all operations and files are strictly isolated inside `work/<problem-id>/` (where `<problem-id>` is the problem code/short name):
+For every target problem, all operations and intermediate files are strictly isolated inside `work/<problem-id>/` (where `<problem-id>` is the problem code/short name):
 - Canonical statement: `work/<problem-id>/problem.md`
 - Task tracking: `work/<problem-id>/todo.md`
 - Intermediate code, runners, binaries, and candidate tests
 - Package staging: `work/<problem-id>/polygon-package/` and `work/<problem-id>/themis-package/<problem-id>/`
-- Final package archives: `work/<problem-id>/<problem-id>-polygon.zip` and `work/<problem-id>/<problem-id>-themis.zip`
 - Final report: `work/<problem-id>/report.md`
+- Final distributable ZIPs: `outputs/<problem-id>/<problem-id>-polygon.zip` and `outputs/<problem-id>/<problem-id>-themis.zip`
+
+## Difficulty modes
+
+The generator supports `AUTO` (default) and explicit `MAX` mode. When the user asks for maximum difficulty, `MAX` skips a gradual size ladder and makes the principal tests hit each subtask's own effective maximum limits, while keeping a separately audited set of applicable special/edge cases. See [`docs/DIFFICULTY_MODES.md`](docs/DIFFICULTY_MODES.md).
+
+## Final outputs
+
+A successful run leaves all generated code, binaries, candidate tests, logs, reports and package staging under `work/<problem-id>/`. Only the two verified distributable archives are exported to `outputs/<problem-id>/`:
+
+- `outputs/<problem-id>/<problem-id>-polygon.zip`
+- `outputs/<problem-id>/<problem-id>-themis.zip`
+
+Both exported ZIPs are reopened and checked after export; their paths, sizes and SHA-256 hashes are recorded in the work report.
 
 ## Toolchain Preflight & Portable Fallback
 
@@ -121,6 +140,10 @@ Samples are preserved exactly and appear first in the final test suite.
 ## Generated artifacts are immutable
 
 Never manually edit generated `.in`/`.out` artifacts. If something is wrong, fix the generator/oracle/reference/validator/checker/source and regenerate.
+
+## Difficulty modes
+
+`AUTO` is the default test-generation mode. If the user explicitly asks for maximum difficulty, use `MAX`: skip gradual size escalation, test at each subtask's effective maximum limits, and still include a separately audited set of applicable special/edge cases. The full policy is in [`docs/DIFFICULTY_MODES.md`](docs/DIFFICULTY_MODES.md).
 
 ## Dynamic subtasks
 
@@ -185,7 +208,7 @@ The agent must generate all problem-specific C++ and script content itself. The 
 
 ## Standard Themis package profile
 
-In addition to the Polygon package, the agent generates a companion Themis package ZIP inside `work/<problem-id>/` (`work/<problem-id>/<problem-id>-themis.zip`):
+In addition to the Polygon package, the agent generates a companion Themis package ZIP inside `outputs/<problem-id>/` (`outputs/<problem-id>/<problem-id>-themis.zip`):
 ```text
 <problemname>/
   TEST01/

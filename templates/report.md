@@ -12,6 +12,7 @@
 - Samples: {{SAMPLE_COUNT}}
 - Subtasks: {{SUBTASK_COUNT}}
 - Final tests: {{FINAL_TEST_COUNT}} (multiple of 10: {{MULTIPLE_OF_10_CONFIRMED}})
+- Difficulty mode: {{DIFFICULTY_MODE}} (AUTO by default; MAX only when explicitly requested)
 - Problem score: {{PROBLEM_SCORE}} (statement points or 1đ default)
 - Candidate tests generated: {{CANDIDATE_COUNT}}
 - Brute-verified candidates: {{BRUTE_VERIFIED_COUNT}}
@@ -24,8 +25,8 @@
 
 ## Subtasks
 
-| ID | Restriction | Test range | Max-boundary tests | Expected capability | Status |
-|---|---|---:|---:|---|---|
+| ID | Restriction | Effective maximum limits | Tests reaching maxima | Special-case families | Status |
+|---|---|---|---|---|---|
 | {{SUBTASK_ROWS}} |
 
 ## Wrong solutions / mutants
@@ -67,6 +68,9 @@
 - Themis ZIP: `{{THEMIS_ZIP_PATH}}`
 - Polygon package audit: {{POLYGON_PACKAGE_STATUS}}
 - Themis package audit: {{THEMIS_PACKAGE_STATUS}}
+- Polygon output ZIP SHA-256: {{POLYGON_ZIP_SHA256}}
+- Themis output ZIP SHA-256: {{THEMIS_ZIP_SHA256}}
+- Output directory: `outputs/<problem-id>/`
 
 ## Recovery / anomalies
 

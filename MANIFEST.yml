@@ -1,6 +1,6 @@
 bundle:
   name: oj-test-engineering-antigravity-cursor
-  version: 2.4.2
+  version: 2.5.0
   purpose: autonomous single-agent competitive-programming test engineering and Polygon packaging
 platforms:
   - antigravity
@@ -35,6 +35,9 @@ policy_changes:
   todo_list_protocol: docs/TODO_LIST_PROTOCOL.md
   work_directory_isolation: true
   work_directory_pattern: "work/<problem-id>/"
+  output_directory_pattern: "outputs/<problem-id>/"
+  difficulty_modes: [auto, max]
+  max_mode_principal_tests: "effective maximum valid limits per subtask"
 notes:
   - testlib.h is an external dependency and is not vendored as a frozen snapshot.
   - Final Polygon ZIPs are generated per problem and are not included in this bundle.
@@ -42,7 +45,9 @@ notes:
   - The user-provided Polygon package is the golden structural template for FuraOJ-compatible Full Packages.
   - No generic runtime Python/C++ implementation is bundled. The agent generates tooling per actual problem and host.
   - Offline package verification is mandatory and does not depend on Polygon API.
-  - All problem-specific test engineering, intermediate code, and final packages must be isolated inside work/<problem-id>/.
+  - All problem-specific source, intermediates, logs, reports, and package staging must be isolated inside work/<problem-id>/.
+  - Verified final Polygon and Themis ZIPs must be exported to outputs/<problem-id>/.
+  - Explicit maximum-difficulty requests activate MAX mode: principal tests hit each subtask effective maximum limits, while special cases remain covered separately.
 
 skills:
   offline_package_verifier: .agents/skills/offline-package-verifier/SKILL.md

@@ -2,7 +2,7 @@
 
 ## Phase 0 — Input Discovery & Workspace Isolation
 
-Inspect every supplied file and classify its role. Do not trust filenames alone. Immediately create the dedicated problem directory `work/<problem-id>/` (where `<problem-id>` is the problem code/short name, e.g. `work/aplusb/`) and initialize `work/<problem-id>/todo.md`. All subsequent work will be contained strictly inside `work/<problem-id>/`.
+Inspect every supplied file and classify its role. Do not trust filenames alone. Immediately create the dedicated problem directory `work/<problem-id>/` (where `<problem-id>` is the problem code/short name, e.g. `work/aplusb/`) and initialize `work/<problem-id>/todo.md`. All subsequent problem engineering will be contained strictly inside `work/<problem-id>/`; only verified final ZIP archives are exported to `outputs/<problem-id>/`.
 
 ## Phase 1 — Problem Reconstruction
 
@@ -67,16 +67,16 @@ Audit every candidate and selected test file against strict formatting rules:
 
 ## Phase 13 — Dual Packaging (Polygon & Themis)
 
-Build clean staging trees and final ZIP archives directly inside `work/<problem-id>/`:
+Build clean staging trees inside `work/<problem-id>/` and export final ZIP archives into `outputs/<problem-id>/`:
 - Configure problem scoring in `problem.xml` to match the points specified in the problem statement (e.g. 100, 70, 10) or default to 1đ (1 point) when unspecified.
 - Polygon staging tree: `work/<problem-id>/polygon-package/`
 - Themis staging tree: `work/<problem-id>/themis-package/<problem-id>/`
-- Final Polygon Full Package ZIP: `work/<problem-id>/<problem-id>-polygon.zip` (for FuraOJ / Polygon).
-- Final Standard Themis Package ZIP: `work/<problem-id>/<problem-id>-themis.zip` (hierarchy `<problemname>/TEST[ID]/<problemname>.<ext>` for Themis grading).
+- Final Polygon Full Package ZIP: `outputs/<problem-id>/<problem-id>-polygon.zip` (for FuraOJ / Polygon).
+- Final Standard Themis Package ZIP: `outputs/<problem-id>/<problem-id>-themis.zip` (hierarchy `<problemname>/TEST[ID]/<problemname>.<ext>` for Themis grading).
 
 ## Phase 14 — Offline Package Verification & Importer Check
 
-Run `offline-package-verifier` against both packages in `work/<problem-id>/` and verify compatibility with `references/codeforces_polygon.py` (strictly READONLY). Check XML schema, ZIP integrity, testlib compilation, solutions, and subtask coverage.
+Run `offline-package-verifier` against the staged package trees in `work/<problem-id>/` and the final ZIP archives in `outputs/<problem-id>/`, then verify compatibility with `references/codeforces_polygon.py` (strictly READONLY). Check XML schema, ZIP integrity, testlib compilation, solutions, and subtask coverage.
 
 ## Phase 15 — Final Execution Report Generation
 

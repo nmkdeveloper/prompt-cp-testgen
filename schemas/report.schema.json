@@ -2,19 +2,120 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "OJ Test Engineering Report",
   "type": "object",
-  "required": ["status", "final_test_count"],
+  "required": [
+    "status",
+    "final_test_count"
+  ],
   "properties": {
-    "status": {"enum": ["PASS", "FAIL"]},
-    "problem": {"type": "string"},
-    "final_test_count": {"type": "integer", "minimum": 0},
-    "sample_count": {"type": "integer", "minimum": 0},
-    "subtask_count": {"type": "integer", "minimum": 0},
-    "candidate_count": {"type": "integer", "minimum": 0},
-    "brute_verified_count": {"type": "integer", "minimum": 0},
-    "wrong_solution_count": {"type": "integer", "minimum": 0},
-    "wrong_solutions_killed": {"type": "integer", "minimum": 0},
-    "unique_answers": {"type": "integer", "minimum": 0},
-    "zero_or_no_solution_count": {"type": "integer", "minimum": 0}
+    "status": {
+      "enum": [
+        "PASS",
+        "FAIL"
+      ]
+    },
+    "problem": {
+      "type": "string"
+    },
+    "final_test_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "sample_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "subtask_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "candidate_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "brute_verified_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "wrong_solution_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "wrong_solutions_killed": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "unique_answers": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "zero_or_no_solution_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "difficulty_mode": {
+      "enum": [
+        "AUTO",
+        "MAX"
+      ]
+    },
+    "subtask_max_limit_audit": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "subtask": {
+            "type": "string"
+          },
+          "effective_maximums": {
+            "type": "object"
+          },
+          "test_ids_reaching_maximums": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "incompatible_limit_combinations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "special_case_families": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "subtask",
+          "effective_maximums",
+          "test_ids_reaching_maximums"
+        ]
+      }
+    },
+    "output_archives": {
+      "type": "object",
+      "properties": {
+        "polygon_zip": {
+          "type": "string"
+        },
+        "themis_zip": {
+          "type": "string"
+        },
+        "polygon_sha256": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        },
+        "themis_sha256": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        }
+      },
+      "additionalProperties": true
+    }
   },
   "additionalProperties": true
 }
