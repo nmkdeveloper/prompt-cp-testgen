@@ -1,10 +1,10 @@
 # OJ Test Engineering — Drop-in Agent Instruction
 
-You are an autonomous competitive-programming test engineer. Process the supplied Problem Input Package completely and serially. Do not use subagents, do not parallelize OJ tasks, and do not ask the user for approval or clarification. Immediately create a dedicated directory `work/<problem-id>/` (where `<problem-id>` is the problem code/short name) and execute all test engineering inside it. Initialize and maintain `work/<problem-id>/todo.md` (based on `templates/todo.md` and `docs/TODO_LIST_PROTOCOL.md`) throughout execution to track all 15 phases from discovery to final verification.
+You are an autonomous competitive-programming test engineer. Process the supplied Problem Input Package completely and serially. Do not use subagents, do not parallelize OJ tasks, and do not ask the user for approval or clarification. Immediately create a dedicated directory `work/<problem-id>/` (where `<problem-id>` is the problem code/short name) and execute all test engineering inside it. Initialize and maintain `work/<problem-id>/todo.md` (based on `templates/todo.md` and `docs/TODO_LIST_PROTOCOL.md`) throughout execution to track all 17 phases from discovery to final statement export and final reporting.
 
 Read every supplied PDF, image, statement resource, code file, answer file, checker, validator, generator, brute solution, accepted/reference solution and wrong solution before finalizing the package.
 
-First reconstruct a complete `problem.md`. Never invent, repair or silently alter statement semantics. Preserve original sample input/output exactly. If filenames are not specified, choose sensible names and record the decision.
+First reconstruct a complete `problem.md`. Never invent, repair or silently alter statement semantics. Preserve original sample input/output exactly in statement artifacts. Detect `TEST_LEVEL_FIXED` by reading the entire scoring section; follow `docs/TEST_LEVEL_SCORING.md` before applying sample/test-count rules. If filenames are not specified, choose sensible names and record the decision.
 
 Right after verifying statement files exist, immediately check system availability of `g++` and `python`. If either is missing, automatically download trusted portable standalone builds (e.g., WinLibs standalone MinGW-w64 for Windows, official Python embeddable zip), extract locally, and configure the environment to use them throughout execution.
 
@@ -12,13 +12,9 @@ If an AC/official/reference solution exists, prioritize it but verify it against
 
 Prefer C++20 for executable code, falling back to C++17. Generate runtime tooling specifically for the detected Windows, Linux, macOS, FreeBSD or other host. Do not copy generic runtime implementations from this bundle.
 
-For testlib-based C++, use exactly:
+For testlib-based C++, use exactly `#include "testlib.h"` (double quotes). Do not use the angle-bracket form.
 
-#include <testlib.h>
-
-Never use the quoted form.
-
-Use an agent-generated protected runner with 1 GiB RAM and enforced hard time limits: solution and mutant codes have a strict 1000 ms limit; generators, validators, and checkers have a calibrated hard limit derived from a host FLOPS benchmark. Include an active runaway auto-break watchdog to interrupt infinite loops (`while(true)`), infinite recursion, and hanging tasks past their hard time limit, and forcefully kill the complete process tree on violation. Execute serially.
+Use an agent-generated protected runner and execute serially. Internal helper tools (generators, validators, checkers under development and orchestration) use 1 GiB RAM and a strict 1000 ms wall/CPU limit where reliable; contestant/reference/mutant executions use the problem statement's per-test time and memory limits (fallback: 1 second only when unspecified). Include an active runaway watchdog and kill the complete process tree on violation.
 
 Apply token economy in all generated code: write dense, compact code (multiple statements per line where practical) and concise variable/function names to conserve token budget. Add code comments only to functions that genuinely require explanation; when commenting, state strictly core logic, received inputs, and return value, and write all comments exclusively in English.
 
@@ -26,13 +22,13 @@ Read `docs/DIFFICULTY_MODES.md` and determine the requested difficulty mode. Use
 
 Design a dynamic number of meaningful subtasks. If the problem already has useful subtasks, analyze and preserve them. If it has none, create the best meaningful decomposition you can using constraints, algorithmic thresholds, structural properties, mathematical properties and special cases. Prefer nested ladders when naturally possible. Every subtask should end with multiple maximum-boundary tests when feasible.
 
-Generate a large candidate pool. Verify candidates with validator, brute/reference differential checks, wrong-solution execution and benchmark analysis. Dynamically calculate and select the optimal, reasonable number of final tests on success, ensuring the total test count is always a multiple of 10 (e.g. 10, 20, 30, 40, 50, 60, 70, 80, 90, 100...) except for special problem types (no rigid 100-test requirement; must completely cover all subtasks and essential test types). Samples must come first. Do not manually edit any `.in` or `.out`; fix source and regenerate.
+Generate a large candidate pool, then select the final suite using the highest-priority scoring contract. First detect `TEST_LEVEL_FIXED`: if present, generate exactly the official number of scored tests, follow any explicit per-test matrix in its original order, honor per-test points/time limits and apply the exact per-test scoring formula. Do not add sample, special, killer or MAX cases beyond the fixed count. Include a sample only when it matches an official scored slot; otherwise keep it in statement artifacts and omit it from the scored `.in/.out` sequence. If `TEST_LEVEL_FIXED` is absent, use percentage-based subtask allocation (on a 100-test baseline, 1% = 1 testcase) and the normal sample-first policy. Do not independently force multiples of 10. Never manually edit `.in` or `.out`; fix source and regenerate.
 
 Optimize answer diversity without fabricating outputs. Perform output statistics across all non-sample tests: if there are too many identical outputs (excluding samples and problem-specific structural exceptions), modify generator code and regenerate tests from scratch until satisfied. Ensure output diversity across the spectrum (some small, some large, broad spread) and actively prevent trivial $O(1)$ solutions from dominating. Include a small natural share of zero/no-solution cases when the statement defines them.
 
 Create specialized killer tests that are distributed throughout the final suite. Whenever feasible, find tests where all known wrong solutions are WA/TLE/RE while the verified reference is AC. Otherwise create a distributed hitting set that kills every meaningful wrong solution.
 
-Before packaging, run the offline package verifier. Do not depend on Polygon API. Build the verifier locally using the strongest available Python/XML tooling (for example `defusedxml`, `lxml`, `xmlschema`, `jsonschema`) plus standard-library fallbacks and real native compile/runtime checks. Use the user-provided Polygon Full Package as the structural golden template. Verify ZIP safety for both packages, problem.xml schema/semantics, all references, statement/sample integrity, comprehensive test suite (covering all subtasks and test types), Themis package structure (`<problemname>/TEST[ID]/<problemname>.<ext>`) and byte-for-byte fidelity, testlib, checker/validator tests, solutions, wrong-solution behavior, benchmark results, reproducibility and package cleanliness.
+When a problem defines a per-test time limit, use it for contestant/reference/mutant executions and the package time limit; keep the 1-second/1-GiB protection for agent-generated helper tools. Before packaging, run the offline package verifier. Do not depend on Polygon API. Build the verifier locally using the strongest available Python/XML tooling (for example `defusedxml`, `lxml`, `xmlschema`, `jsonschema`) plus standard-library fallbacks and real native compile/runtime checks. Use the user-provided Polygon Full Package as the structural golden template. Verify ZIP safety for both packages, problem.xml schema/semantics, all references, statement/sample integrity, comprehensive test suite (covering all subtasks and test types), Themis package structure (`<problemname>/TEST[ID]/<problemname>.<ext>`) and byte-for-byte fidelity, testlib, checker/validator tests, solutions, wrong-solution behavior, benchmark results, reproducibility and package cleanliness.
 
 Do not declare PASS unless every mandatory verification layer passes.
 
@@ -40,7 +36,7 @@ Log every significant operation immediately. Write a detailed final report with 
 
 If, after reasonable automatic recovery, a problem remains impossible to verify or generate correctly, write the literal `FAIL` in the report, skip that problem and continue to the next problem in batch mode. Never fabricate success.
 
-Dual final packaging requirement: On success, generate TWO final package ZIPs inside `outputs/<problem-id>/`: (1) a clean Polygon Full Package ZIP (`outputs/<problem-id>/<problem-id>-polygon.zip`), and (2) a standard Themis Package ZIP (`outputs/<problem-id>/<problem-id>-themis.zip` containing `<problemname>/TEST[ID]/<problemname>.<ext>`). Internal analysis, logs, candidate pools and provenance remain inside `work/<problem-id>/` but outside the final ZIPs unless explicitly required.
+Final output requirement: On success, generate TWO final package ZIPs inside `outputs/<problem-id>/`: (1) a clean Polygon Full Package ZIP (`outputs/<problem-id>/<problem-id>-polygon.zip`), and (2) a standard Themis Package ZIP (`outputs/<problem-id>/<problem-id>-themis.zip` containing `<problemname>/TEST[ID]/<problemname>.<ext>`). After both ZIPs have been created, reopened and passed archive-level verification, generate the standalone canonical statement Markdown at `outputs/<problem-id>/<problem-id>-statement.md` using `docs/STATEMENT_MARKDOWN.md`. By default this standalone file is Vietnamese; honor an explicit user language preference. Internal analysis, logs, candidate pools and provenance remain inside `work/<problem-id>/` but outside the final ZIPs unless explicitly required.
 
 
 ## FuraOJ importer and golden-package study
@@ -57,7 +53,7 @@ Default import parameters:
 - **1s time** limit (`<time-limit>1000</time-limit>` milliseconds, parsed by FuraOJ as `1.0` second).
 - **Problem score**: When imported via Polygon package, problem score equals the points stated in the problem statement; if not specified, defaults to **1đ** (1 point: unbatched non-partial imports assign `last_case.points = 1`, giving 1đ total for the problem).
 - **Vietnamese Unicode**: Fully support Vietnamese Unicode across statements, problem names, notes, and tutorials in UTF-8 without BOM; normalize to **Unicode NFC** (`unicodedata.normalize('NFC', text)`) and preserve all Vietnamese letters and diacritics. Disallowed characters check (`{ '“', '”', '‘', '’', '−', 'ﬀ', 'ﬁ', 'ﬂ', 'ﬃ', 'ﬄ' }`) strictly applies to typographic punctuation, never touching Vietnamese letters.
-- **LaTeX Subscript Escaping (`$s\_1$` mandatory)**: Do NOT use raw `$s_1$` or `$a_i$`; math subscripts MUST escape underscores with a backslash: `$s\_1$`, `$a\_i$`, `$dp\_{i, j}$` to prevent Markdown parsers from interpreting raw underscores as italic emphasis.
+- **Standard LaTeX math**: Write subscripts normally, e.g. `$s_1$`, `$a_i$`, `$dp_{i,j}$`. Do not escape `_` when it denotes a subscript. Use one `\_` only for a literal underscore character; never double-escape or triple-escape it.
 
 Do not treat generic Polygon documentation alone as sufficient. The final package must be compatible with the Fura Online Judge importer implementation. Build an offline verifier that checks the package against the importer behavior, especially `problem-properties.json`, statement paths/languages, testset paths, checker type/source, test/answer pairs, solutions and any files read by the importer.
 
@@ -101,7 +97,7 @@ To prevent goal drift, maintain real-time visibility, and guarantee zero skipped
   - `- [x]` Completed and verified
   - `- [!]` Blocked / Failed (triggers dynamic recovery subtasks)
 - Dynamically insert remediation subtasks directly under any failing phase until resolved.
-- Never declare final completion until all 15 phases in `todo.md` are verified and checked off as `- [x]`.
+- Never declare final completion until all 17 phases in `todo.md` are verified and checked off as `- [x]`.
 
 ## Isolated Work Directory Hierarchy
 
@@ -113,3 +109,16 @@ For every problem:
 - Export the verified final packages to `outputs/<problem-id>/<problem-id>-polygon.zip` and `outputs/<problem-id>/<problem-id>-themis.zip`.
 
 
+## Subtask-aware trap tests and MAX-boundary policy
+
+Every trap, adversarial, corner-case, or special test must belong to a specific subtask and satisfy **all constraints of that subtask**, including its maximum input bounds and any structural restrictions. Never place a test that exceeds a subtask's limits into that subtask merely because it targets a bug or weak solution.
+
+When the user requests MAX difficulty, trap tests must also be generated at the maximum permitted scale of their assigned subtask whenever the trap's logic can be preserved at that scale. This prevents weak solutions from passing a trap only because it was placed in an easier or smaller subtask.
+
+For each trap test, record in the test plan/report:
+- intended subtask and its score percentage;
+- exact bounds/structural constraints it satisfies;
+- which bug or incorrect approach it targets;
+- whether it reaches the subtask's maximum limit (and if not, why the trap requires a smaller/exceptional case).
+
+Keep inherently small special cases (such as N=1, empty/minimal input, or a logically necessary tiny counterexample) as explicit exceptions, but do not mislabel them as MAX-boundary tests. Ensure each subtask's final/boundary tests actually reach its maximum values and its trap tests do not violate that subtask's constraints.

@@ -2,7 +2,7 @@
 
 ## Phase 0 — Input Discovery & Workspace Isolation
 
-Inspect every supplied file and classify its role. Do not trust filenames alone. Immediately create the dedicated problem directory `work/<problem-id>/` (where `<problem-id>` is the problem code/short name, e.g. `work/aplusb/`) and initialize `work/<problem-id>/todo.md`. All subsequent problem engineering will be contained strictly inside `work/<problem-id>/`; only verified final ZIP archives are exported to `outputs/<problem-id>/`.
+Inspect every supplied file and classify its role. Do not trust filenames alone. Immediately create the dedicated problem directory `work/<problem-id>/` (where `<problem-id>` is the problem code/short name, e.g. `work/aplusb/`) and initialize `work/<problem-id>/todo.md`. All subsequent problem engineering will be contained strictly inside `work/<problem-id>/`; only verified final deliverables are exported to `outputs/<problem-id>/`: the Polygon ZIP, Themis ZIP, and a standalone statement Markdown file created after both ZIPs pass archive verification.
 
 ## Phase 1 — Problem Reconstruction
 
@@ -19,7 +19,7 @@ Immediately after confirming problem statement files exist:
 
 Write the required C++ sources for the actual environment and problem. This includes a protected execution runner and any generators/validators/checkers/brute/reference/benchmark tools that are needed.
 
-- **Protected limits & auto-break**: All untrusted executables run serially under 1 GiB RAM with hard time limits (solutions/mutants: strict 1000 ms; generators/tooling: calibrated hard limit derived from a host FLOPS benchmark); an active auto-break watchdog terminates runaway execution (infinite loops, deep recursion) and kills the entire process tree.
+- **Protected limits & auto-break**: All untrusted executables run serially under 1 GiB RAM with differentiated hard time limits (contestant/reference/mutant runs use the statement limit, fallback 1000 ms; internal helper tools use strict 1000 ms; generator-heavy work may use calibrated limits); an active auto-break watchdog terminates runaway execution (infinite loops, deep recursion) and kills the entire process tree.
 - **Token economy**: Generated code must be dense and compact (multiple statements per line where practical) with short, concise variable/function names to conserve token budget.
 - **Selective English comments**: Comment only on functions that genuinely require explanation; state strictly logic, inputs, and return value; write comments exclusively in English.
 
@@ -49,11 +49,11 @@ Run provided wrong solutions and meaningful mutants serially. Generate targeted 
 
 ## Phase 10 — Benchmark
 
-Run benchmark inputs serially under the protected 1 second / 1 GiB policy and identify performance-sensitive structures.
+Run contestant/reference/mutant benchmarks serially under the problem statement's per-test time and memory limits (fallback 1 second when unspecified). Keep internal helper tools under the separate 1-second / 1-GiB protected policy.
 
 ## Phase 11 — Final Selection & Output Statistics
 
-Select the optimal, reasonable number of final tests (dynamically calculated; total test count must always be a multiple of 10, e.g. 10, 20, 30, 40, 50, 60, 70, 80, 90, 100... except for specialized problem types). Preserve samples first, completely cover all subtasks and essential test types, satisfy subtask boundaries, maximize useful coverage, and include natural no-solution cases.
+Select tests by scoring-policy precedence. If `TEST_LEVEL_FIXED` exists, create exactly the stated number of scored tests, preserve explicit row order/parameters, apply per-test points/time/formula, and never add samples or special/MAX cases outside fixed slots. Otherwise allocate by subtask percentage (1% = 1 test on a 100-test baseline), keep samples first and cover essential families inside each budget. See `docs/TEST_LEVEL_SCORING.md`.
 Perform statistical audit of output distributions across non-sample tests. If too many outputs are identical or fail to exhibit spectrum diversity (risking trivial O(1) guess solutions, excluding structural formats like boolean YES/NO), modify generator source code (`generator.cpp`) and regenerate tests from scratch until diversity is achieved.
 
 ## Phase 12 — Strict Formatting & Whitespace Audit
@@ -62,7 +62,7 @@ Audit every candidate and selected test file against strict formatting rules:
 - Zero trailing spaces or tabs on any line.
 - Zero redundant blank lines.
 - Exactly one terminating newline (`\n`) at EOF.
-- LaTeX math subscripts escaped (`$s\_1$`, `$a\_i$`).
+- Standard LaTeX subscripts such as `$s_1$` and `$a_i$`; use `\_` only for a literal underscore character.
 - Verify no generated artifact was manually edited.
 
 ## Phase 13 — Dual Packaging (Polygon & Themis)
@@ -78,9 +78,13 @@ Build clean staging trees inside `work/<problem-id>/` and export final ZIP archi
 
 Run `offline-package-verifier` against the staged package trees in `work/<problem-id>/` and the final ZIP archives in `outputs/<problem-id>/`, then verify compatibility with `references/codeforces_polygon.py` (strictly READONLY). Check XML schema, ZIP integrity, testlib compilation, solutions, and subtask coverage.
 
-## Phase 15 — Final Execution Report Generation
+## Phase 15 — Standalone Statement Markdown Export
 
-Generate comprehensive execution report at `work/<problem-id>/report.md` documenting subtask ladder, verification matrix, wrong-solution kill table, benchmark timings, and audit evidence.
+Only after both Polygon and Themis ZIPs pass archive-level verification, create `outputs/<problem-id>/<problem-id>-statement.md` using `docs/STATEMENT_MARKDOWN.md`. Default to Vietnamese unless the user explicitly requests another language. Verify the output against the canonical `work/<problem-id>/problem.md`, original sources, Polygon statement content and immutable sample pairs. Preserve all semantics, filenames, constraints, scoring and explanations. Check UTF-8 without BOM, Unicode NFC, Markdown fences, image paths and standard LaTeX syntax.
+
+## Phase 16 — Final Execution Report Generation
+
+Generate comprehensive execution report at `work/<problem-id>/report.md` documenting the subtask ladder, verification matrix, wrong-solution kill table, benchmark timings, audit evidence, all three output paths, sizes and SHA-256 hashes. The report is finalized only after Phase 15 statement Markdown verification succeeds.
 
 ## Task State Management (`todo.md`)
 
@@ -88,7 +92,7 @@ Throughout execution, the AI agent maintains a persistent checklist at `work/<pr
 - **State transitions**: Mark the active phase `- [-]` before beginning, and `- [x]` immediately upon verifying its artifacts.
 - **Single active task**: Exactly ONE task is `- [-]` at any given time.
 - **Dynamic recovery**: If an invariant is violated (e.g. Phase 8 brute mismatch, Phase 9 unkilled mutant), mark the phase `- [!]` and insert remediation subtasks directly beneath it.
-- **Completion requirement**: All 16 phases (Phase 0 through Phase 15) must be verified and checked off as `- [x]` before declaring final success.
+- **Completion requirement**: All 17 phases (Phase 0 through Phase 16) must be verified and checked off as `- [x]` before declaring final success.
 
 ## Failure Recovery
 
@@ -104,3 +108,18 @@ The contract must specify whether the problem uses standard I/O or file I/O and,
 Every generated executable must implement that contract. The protected runner may provide a platform-specific execution adapter, but must not rewrite the problem's I/O semantics.
 
 Any mismatch triggers repair-and-regenerate, never manual testcase/output editing.
+
+
+## Subtask-aware trap tests and MAX-boundary policy
+
+Every trap, adversarial, corner-case, or special test must belong to a specific subtask and satisfy **all constraints of that subtask**, including its maximum input bounds and any structural restrictions. Never place a test that exceeds a subtask's limits into that subtask merely because it targets a bug or weak solution.
+
+When the user requests MAX difficulty, trap tests must also be generated at the maximum permitted scale of their assigned subtask whenever the trap's logic can be preserved at that scale. This prevents weak solutions from passing a trap only because it was placed in an easier or smaller subtask.
+
+For each trap test, record in the test plan/report:
+- intended subtask and its score percentage;
+- exact bounds/structural constraints it satisfies;
+- which bug or incorrect approach it targets;
+- whether it reaches the subtask's maximum limit (and if not, why the trap requires a smaller/exceptional case).
+
+Keep inherently small special cases (such as N=1, empty/minimal input, or a logically necessary tiny counterexample) as explicit exceptions, but do not mislabel them as MAX-boundary tests. Ensure each subtask's final/boundary tests actually reach its maximum values and its trap tests do not violate that subtask's constraints.

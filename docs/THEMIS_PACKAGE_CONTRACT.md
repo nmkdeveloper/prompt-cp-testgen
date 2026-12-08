@@ -39,7 +39,7 @@ Inside the Themis ZIP archive:
 ### 4. Byte-for-Byte Fidelity with Polygon Tests
 - `TEST[ID]/<problemname>.<ext_inp>` must be byte-for-byte identical to Polygon `tests/[ID]`.
 - `TEST[ID]/<problemname>.<ext_out>` must be byte-for-byte identical to Polygon `tests/[ID].a`.
-- Original samples come first (`TEST01` through `TEST<N_samples>`).
+- Ordinary suites place original samples first (`TEST01` through `TEST<N_samples>`). For `TEST_LEVEL_FIXED`, Themis test numbering follows the exact official scored matrix; a sample appears only if it matches one of those scored slots and never adds an extra TEST directory.
 - Subtask max-boundary tests terminate each subtask.
 - Distributed killer tests are present and located at their corresponding test positions.
 
@@ -57,3 +57,18 @@ The agent-generated `offline-package-verifier` validates the Themis package in L
 4. Input and output filenames match statement specification.
 5. Content diff between Themis files and Polygon files reports 0 byte difference across all tests.
 6. Byte-level whitespace scan passes with 0 violations.
+
+
+## Subtask-aware trap tests and MAX-boundary policy
+
+Every trap, adversarial, corner-case, or special test must belong to a specific subtask and satisfy **all constraints of that subtask**, including its maximum input bounds and any structural restrictions. Never place a test that exceeds a subtask's limits into that subtask merely because it targets a bug or weak solution.
+
+When the user requests MAX difficulty, trap tests must also be generated at the maximum permitted scale of their assigned subtask whenever the trap's logic can be preserved at that scale. This prevents weak solutions from passing a trap only because it was placed in an easier or smaller subtask.
+
+For each trap test, record in the test plan/report:
+- intended subtask and its score percentage;
+- exact bounds/structural constraints it satisfies;
+- which bug or incorrect approach it targets;
+- whether it reaches the subtask's maximum limit (and if not, why the trap requires a smaller/exceptional case).
+
+Keep inherently small special cases (such as N=1, empty/minimal input, or a logically necessary tiny counterexample) as explicit exceptions, but do not mislabel them as MAX-boundary tests. Ensure each subtask's final/boundary tests actually reach its maximum values and its trap tests do not violate that subtask's constraints.

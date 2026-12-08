@@ -1,12 +1,14 @@
 # OJ Test Engineering — Antigravity + Cursor
 
-A specification-first, autonomous competitive-programming test-engineering skill bundle for Antigravity and Cursor. It reconstructs problems from PDFs/images/files, verifies supplied solutions, designs dynamic subtasks, generates and audits tests, benchmarks code, and produces clean Polygon packages.
+A specification-first, autonomous competitive-programming test-engineering skill bundle for Antigravity and Cursor. It reconstructs problems from PDFs/images/files, verifies supplied solutions, designs dynamic subtasks, generates and audits tests, benchmarks code, and produces verified Polygon and Themis packages plus a standalone statement Markdown.
 
-## v2.5.0 — MAX difficulty mode and output export
+## v2.8.0 — fixed test-level scoring and sample exclusion from scored matrices
 
 - Added explicit `AUTO` and `MAX` testcase-generation modes. `MAX` is activated only when requested and drives principal stress tests to each subtask's effective maximum valid limits, while preserving a separately audited special-case suite.
-- Kept source, binaries, intermediate tests, logs, reports and staging under `work/<problem-id>/`; exported only verified Polygon and Themis ZIPs to `outputs/<problem-id>/`.
-- Added output archive verification, SHA-256 reporting, and max-limit evidence to the report/checklist.
+- Kept source, binaries, intermediate tests, logs, reports and staging under `work/<problem-id>/`; exported verified Polygon and Themis ZIPs plus a standalone canonical statement Markdown file to `outputs/<problem-id>/`.
+- Added `TEST_LEVEL_FIXED` for problems with an exact scored-test count, per-test limits/points, explicit test matrices, or per-test scoring formulas.
+- Fixed-count test matrices override percentage-based subtask allocation and never gain extra sample/special/MAX tests. Samples remain unchanged in the statement but enter the scored suite only when they match an official slot.
+- Added formula/branch auditing, per-test RGK/RTS/points reporting, and statement-defined contestant time-limit handling.
 
 ## Important architectural change
 
@@ -21,7 +23,7 @@ The bundle contains no ready-made runtime Python/C++ implementation. The agent m
 
 Typical generated files include `protected_runner.cpp`, `generator_*.cpp`, `validator.cpp`, `brute.cpp`, `reference.cpp` when a new reference is required, `wrong_*.cpp`, `checker.cpp` and `benchmark.cpp`. Supplied AC/reference code is reused only after verification.
 
-The generated protected runner must enforce 1024 MiB RAM and 1000 ms wall time, plus 1000 ms CPU time where reliably enforceable, and must kill the complete process tree on violation. Use native OS APIs rather than assuming Linux behavior.
+The generated protected runner must enforce 1024 MiB RAM and 1000 ms wall/CPU time for internal helper tools (generators, validators, orchestration and verification tools), and must kill the complete process tree on violation. Contestant/reference/mutant executions and package time limits must honor the problem statement's limit (default 1 second only when the statement is silent). Use native OS APIs rather than assuming Linux behavior.
 
 ## Supported surfaces
 
@@ -59,7 +61,11 @@ Select optimal final tests
         ↓
 Final audit
         ↓
-Clean Polygon & Themis ZIPs (in outputs/<problem-id>/)
+Build & verify Polygon and Themis ZIPs
+        ↓
+Export canonical statement Markdown
+        ↓
+Three final deliverables (in outputs/<problem-id>/)
 ```
 
 ## Isolated Work Directory Hierarchy
@@ -70,7 +76,13 @@ For every target problem, all operations and intermediate files are strictly iso
 - Intermediate code, runners, binaries, and candidate tests
 - Package staging: `work/<problem-id>/polygon-package/` and `work/<problem-id>/themis-package/<problem-id>/`
 - Final report: `work/<problem-id>/report.md`
-- Final distributable ZIPs: `outputs/<problem-id>/<problem-id>-polygon.zip` and `outputs/<problem-id>/<problem-id>-themis.zip`
+- Final Polygon ZIP: `outputs/<problem-id>/<problem-id>-polygon.zip`
+- Final Themis ZIP: `outputs/<problem-id>/<problem-id>-themis.zip`
+- Final standalone statement: `outputs/<problem-id>/<problem-id>-statement.md`
+
+## Scoring modes
+
+Before test selection, detect `TEST_LEVEL_FIXED` for explicitly fixed per-test scoring/count/matrix rules. It overrides percentage-based subtask allocation and does not allow extra sample tests outside the official scored slots. Otherwise, the percentage-based policy from v2.7 remains active. Full rules: [`docs/TEST_LEVEL_SCORING.md`](docs/TEST_LEVEL_SCORING.md).
 
 ## Difficulty modes
 
@@ -78,12 +90,13 @@ The generator supports `AUTO` (default) and explicit `MAX` mode. When the user a
 
 ## Final outputs
 
-A successful run leaves all generated code, binaries, candidate tests, logs, reports and package staging under `work/<problem-id>/`. Only the two verified distributable archives are exported to `outputs/<problem-id>/`:
+A successful run leaves all generated code, binaries, candidate tests, logs, reports and package staging under `work/<problem-id>/`. The three final deliverables are exported to `outputs/<problem-id>/`. The Markdown statement is created only after both ZIPs have been built and passed archive-level verification:
 
 - `outputs/<problem-id>/<problem-id>-polygon.zip`
 - `outputs/<problem-id>/<problem-id>-themis.zip`
+- `outputs/<problem-id>/<problem-id>-statement.md`
 
-Both exported ZIPs are reopened and checked after export; their paths, sizes and SHA-256 hashes are recorded in the work report.
+Both ZIPs are reopened and checked after export. The standalone statement is then generated from the canonical statement, checked for semantic/sample fidelity and Markdown/LaTeX integrity, and its path, size and SHA-256 hash are recorded in the work report.
 
 ## Toolchain Preflight & Portable Fallback
 
@@ -96,7 +109,7 @@ Immediately after confirming problem statement existence, the system verifies `g
 Every untrusted executable in the testing workflow runs through an agent-generated protected runner with:
 
 - **1 GiB RAM**
-- **Strict 1000 ms hard limit for solutions and mutants** (reference solution, brute force, wrong solutions WA/TLE/RE)
+- **Problem-defined hard limit for solutions and mutants** (reference solution, contestant solutions, brute/reference comparisons and wrong-solution WA/TLE/RE runs); use 1000 ms only when the statement gives no time limit
 - **Calibrated hard limit for generators and tooling** derived empirically from a host FLOPS micro-benchmark
 - **active runaway auto-break watchdog** to interrupt infinite loops (`while(true)`), infinite recursion, and hanging tasks past their hard time limit
 - **process-tree kill on limit violation or auto-break** (forcefully killing parent and all descendant tasks)
@@ -117,25 +130,20 @@ The workflow is explicitly single-agent and serial. Do not spawn subagents or ru
 
 ## Testlib
 
-For C++ testlib code, use:
-
-```cpp
-#include <testlib.h>
-```
-
-Never use:
+For C++ testlib code, use the quoted include form exactly:
 
 ```cpp
 #include "testlib.h"
 ```
 
+Do not use `#include <testlib.h>`. Make sure the header is resolvable from the source directory or configured include paths.
 The agent locates/uses the installed testlib rather than assuming a bundled snapshot.
 
 ## Immutable statement and samples
 
 Original statement content and samples are authoritative. The agent may normalize formatting when creating `problem.md`, but must never change meaning, constraints, examples, sample inputs, sample outputs, scoring or explicit filenames.
 
-Samples are preserved exactly and appear first in the final test suite.
+Samples are always preserved exactly in statement artifacts. Whether a sample is also a scored package testcase depends on the scoring model: ordinary problems keep samples first; `TEST_LEVEL_FIXED` problems include a sample only when it matches an explicitly listed scored slot. See [`docs/TEST_LEVEL_SCORING.md`](docs/TEST_LEVEL_SCORING.md).
 
 ## Generated artifacts are immutable
 
@@ -149,9 +157,9 @@ Never manually edit generated `.in`/`.out` artifacts. If something is wrong, fix
 
 Subtask count is not fixed. If the problem has no useful subtasks, the agent designs meaningful subtasks from constraints, complexity thresholds, structural properties, mathematical properties and special cases. Prefer nested ladders when naturally possible. Each subtask ends with multiple meaningful max-boundary tests when feasible.
 
-## Dynamic optimal final tests
+## Final test count policy
 
-The final test count is dynamically calculated to be reasonable and optimal for each specific problem (no rigid 100-test requirement). The total number of final tests selected must always be a multiple of 10 (e.g. 10, 20, 30, 40, 50, 60, 70, 80, 90, 100... except for specialized problem types). The agent may generate a much larger candidate pool before selecting them. The selected test suite MUST completely cover all subtasks and include all essential test types (samples first, minimal/boundary, brute-verified small, structural/special cases, distributed adversarial killers, max-boundary stress ending each subtask, zero/no-solution).
+First detect whether the statement defines `TEST_LEVEL_FIXED` (an exact scored-test count together with per-test scoring/points, an ordered per-test matrix, or a custom per-test scoring formula; an ordinary time limit alone does not trigger it). If so, generate exactly the official number of scored tests, preserve any enumerated row order and parameters, apply the score formula per test, and do not add samples or special cases outside those slots. Otherwise use percentage-based allocation: on a 100%-score problem, 1% = 1 testcase (10% = 10 tests); allocate subtask budgets by their score percentages. See [`docs/TEST_LEVEL_SCORING.md`](docs/TEST_LEVEL_SCORING.md) and [`docs/TEST_DESIGN.md`](docs/TEST_DESIGN.md).
 
 ## Reference priority
 
@@ -285,26 +293,23 @@ All test inputs and outputs (`.inp`, `.out`, `tests/01`..`tests/NN`, `tests/01.a
 
 An I/O mismatch or formatting violation is a correctness failure and must be fixed at the source and regenerated.
 
-### LaTeX Subscript Escaping ($s\_1$ mandatory)
+### Standard LaTeX Math Syntax
 
-Due to specific markdown parser behavior on FuraOJ / DMOJ / Martor, unescaped underscores inside inline math are intercepted as markdown italic emphasis (`_..._`). All LaTeX math subscripts MUST escape underscores with a backslash: `$s\_1$`, `$a\_i$`, `$dp\_{i, j}$`, `$x\_{max}$` instead of raw `$s_1$`, `$a_i$`.
+- Use standard LaTeX subscripts directly: `$U_i$`, `$A_{i+1}$`, `$dp_{i,j}$`. Do **not** escape `_` when it denotes a subscript.
+- Use a single backslash escape `\_` only when an actual underscore character must be rendered literally (for example, inside a mathematical identifier). Never double-escape or triple-escape that literal underscore.
+- Use `$...$` for inline math and `$$...$$` for display math. Escape a literal dollar sign as `\$` and keep all math delimiters, braces and environments balanced.
 
-### Bilingual tutorials
 
-Successful packages MUST contain tutorials in both default languages whenever the target profile supports tutorials:
-- `english`
-- `vietnamese`
+## Subtask-aware trap tests and MAX-boundary policy
 
-Provide all tutorial artifacts required by the golden package/profile, including when applicable:
-- `statements/english/tutorial.tex`
-- `statements/vietnamese/tutorial.tex`
-- `statement-sections/english/tutorial.tex`
-- `statement-sections/vietnamese/tutorial.tex`
-- corresponding `problem.xml` tutorial entries
-- corresponding `problem-properties.json` `tutorial` fields
+Every trap, adversarial, corner-case, or special test must belong to a specific subtask and satisfy **all constraints of that subtask**, including its maximum input bounds and any structural restrictions. Never place a test that exceeds a subtask's limits into that subtask merely because it targets a bug or weak solution.
 
-If a supplied tutorial exists, preserve it exactly in its original language and create a faithful translation for the missing default language.
+When the user requests MAX difficulty, trap tests must also be generated at the maximum permitted scale of their assigned subtask whenever the trap's logic can be preserved at that scale. This prevents weak solutions from passing a trap only because it was placed in an easier or smaller subtask.
 
-A tutorial translation must not alter algorithmic meaning, complexity, edge cases, or correctness claims.
+For each trap test, record in the test plan/report:
+- intended subtask and its score percentage;
+- exact bounds/structural constraints it satisfies;
+- which bug or incorrect approach it targets;
+- whether it reaches the subtask's maximum limit (and if not, why the trap requires a smaller/exceptional case).
 
-The agent must never silently drop one language because the importer ultimately displays one selected tutorial.
+Keep inherently small special cases (such as N=1, empty/minimal input, or a logically necessary tiny counterexample) as explicit exceptions, but do not mislabel them as MAX-boundary tests. Ensure each subtask's final/boundary tests actually reach its maximum values and its trap tests do not violate that subtask's constraints.

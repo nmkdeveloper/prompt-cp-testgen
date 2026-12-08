@@ -37,7 +37,7 @@ Before declaring a Polygon package successful, the agent must check every applic
 - [ ] Zero mojibake or replacement characters (`\ufffd`).
 - [ ] Math delimiters: `$ ... $` for inline, `$$ ... $$` for display.
 - [ ] Literal dollar signs escaped as `\$`.
-- [ ] Subscript underscore escaping: all math subscripts MUST escape underscores with backslash (`$s\_1$`, `$a\_i$`, `$dp\_{i, j}$` instead of `$s_1$`, `$a_i$`).
+- [ ] Standard LaTeX syntax: subscripts use ordinary `_` notation (e.g. `$s_1$`, `$a_i$`, `$dp_{i,j}$`); `\_` is used once only for a literal underscore character.
 - [ ] Pandoc conversion dry-run passes without error.
 - [ ] All image references (`![image](...)` and `<img>`) exist in statement directories.
 
@@ -46,7 +46,7 @@ Before declaring a Polygon package successful, the agent must check every applic
 - [ ] Problem code: lowercase alphanumeric `^[a-z0-9]+$`, max 20 characters.
 - [ ] Problem name: non-empty, max 100 characters.
 - [ ] Memory limit: default 1 GB RAM (`<memory-limit>1073741824</memory-limit>` bytes = 1048576 KB, within range).
-- [ ] Time limit: default 1s (`<time-limit>1000</time-limit>` ms, within range 0.01 - 60.0s).
+- [ ] Time limit matches the statement, including per-test limits (e.g. 10s = `<time-limit>10000</time-limit>` ms); the protected helper runner retains its separate 1s limit.
 - [ ] Points: matches points specified in problem statement or defaults to 1đ (total problem points strictly > 0).
 - [ ] All 8 keys present in `problem-properties.json` (`legend`, `input`, `output`, `interaction`, `scoring`, `sampleTests`, `notes`, `tutorial`).
 - [ ] Full package check: test 1 input and answer exist at resolved paths.
@@ -55,9 +55,9 @@ Before declaring a Polygon package successful, the agent must check every applic
 
 ## Tests & Strict I/O Whitespace Formatting
 
-- [ ] Dynamically calculated optimal final test count: total test count must always be a multiple of 10 (e.g. 10, 20, 30, 40, 50, 60, 70, 80, 90, 100... except for specialized problem types; complete coverage of all subtasks and test types).
+- [ ] Scoring mode identified before generation: `TEST_LEVEL_FIXED` exact test count/matrix/formula if present; otherwise percentage allocation (1% = 1 test on a 100-test baseline).
 - [ ] Output distribution statistics: statistical frequency of non-sample outputs demonstrates broad spectrum diversity (some small, some large, anti-O(1) protection); if outputs overly cluster on identical values (excluding samples and YES/NO tasks), generator was modified and candidate tests regenerated from scratch.
-- [ ] Samples are first.
+- [ ] Samples are unchanged in statement artifacts. Ordinary scored suites place them first; `TEST_LEVEL_FIXED` includes only samples matching explicit scored slots and does not exceed the fixed count.
 - [ ] Every input has an answer.
 - [ ] Strict I/O whitespace compliance: all test inputs and outputs (`tests/01`..`tests/NN`, `tests/01.a`..`tests/NN.a`, `.inp`, `.out`) adhere strictly to problem format.
 - [ ] ZERO trailing spaces or tabs on any line in any test input/output file.
@@ -79,7 +79,7 @@ Before declaring a Polygon package successful, the agent must check every applic
 - [ ] Meaningful wrong solutions have specialized killers.
 - [ ] Reference passes all final tests.
 - [ ] Benchmark/stress behavior was checked.
-- [ ] Testlib sources use exactly `#include <testlib.h>`.
+- [ ] Testlib sources use exactly `#include "testlib.h"`.
 
 ## Generation integrity
 
@@ -104,7 +104,7 @@ Before declaring a Polygon package successful, the agent must check every applic
 - [ ] All recovery attempts are documented.
 - [ ] Any unresolved problem is marked literally `FAIL`.
 
-## Packaging (Dual Packaging: Polygon & Themis)
+## Packaging & Statement Export (Three Deliverables)
 
 - [ ] Isolated problem work directory created (`work/<problem-id>/`).
 - [ ] Clean staging directories inside work folder (`work/<problem-id>/polygon-package/` and `work/<problem-id>/themis-package/<problem-id>/`).
@@ -114,4 +114,21 @@ Before declaring a Polygon package successful, the agent must check every applic
 - [ ] Themis archive contains `<problemname>/TEST[ID]/<problemname>.<ext>` hierarchy.
 - [ ] Themis test files match Polygon tests byte-for-byte with strict whitespace conformity.
 - [ ] Both ZIPs inside `outputs/<problem-id>/` can be reopened and pass offline package verification without errors.
+- [ ] After both ZIPs pass, `outputs/<problem-id>/<problem-id>-statement.md` exists and matches the canonical statement and package statement.
+- [ ] Final Markdown has all applicable sections (requirement, input, output, scoring/subtasks, samples, explanations), exact sample data, valid image assets, UTF-8 without BOM and Unicode NFC.
 - [ ] Output paths, byte sizes and SHA-256 hashes are recorded in `work/<problem-id>/report.md`.
+
+
+## Subtask-aware trap tests and MAX-boundary policy
+
+Every trap, adversarial, corner-case, or special test must belong to a specific subtask and satisfy **all constraints of that subtask**, including its maximum input bounds and any structural restrictions. Never place a test that exceeds a subtask's limits into that subtask merely because it targets a bug or weak solution.
+
+When the user requests MAX difficulty, trap tests must also be generated at the maximum permitted scale of their assigned subtask whenever the trap's logic can be preserved at that scale. This prevents weak solutions from passing a trap only because it was placed in an easier or smaller subtask.
+
+For each trap test, record in the test plan/report:
+- intended subtask and its score percentage;
+- exact bounds/structural constraints it satisfies;
+- which bug or incorrect approach it targets;
+- whether it reaches the subtask's maximum limit (and if not, why the trap requires a smaller/exceptional case).
+
+Keep inherently small special cases (such as N=1, empty/minimal input, or a logically necessary tiny counterexample) as explicit exceptions, but do not mislabel them as MAX-boundary tests. Ensure each subtask's final/boundary tests actually reach its maximum values and its trap tests do not violate that subtask's constraints.

@@ -9,7 +9,7 @@ Official project: https://github.com/MikeMirzayanov/testlib
 The OJ Test Engineering rules require the generated source code to include the header as:
 
 ```cpp
-#include <testlib.h>
+#include "testlib.h"
 ```
 
-not with quoted includes.
+not with angle-bracket includes.

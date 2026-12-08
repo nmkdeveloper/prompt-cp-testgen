@@ -61,7 +61,7 @@ The agent must generate a protected runner for each actual environment. It must 
 
 - memory: 1024 MiB
 - hard time limits:
-  - strict **1000 ms** for solutions and mutants (reference, brute force, WA/TLE/RE)
+  - statement-defined per-test limit for reference/contestant/mutant runs (fallback 1000 ms only when unspecified)
   - calibrated hard limit for generators, validators, and checkers derived from a host FLOPS benchmark
 - active auto-break: detect and break infinite loops (`while(true)`), infinite recursion, and hanging tasks past their hard time limit
 - kill complete process tree (parent and all descendant tasks) on violation or runaway break
@@ -84,10 +84,10 @@ Do not use worker pools or unnecessary worker threads. Prefer one supervisory ex
 When testlib is used, generated C++ must contain:
 
 ```cpp
-#include <testlib.h>
+#include "testlib.h"
 ```
 
-Never use the quoted form.
+Never use the angle-bracket form `#include <testlib.h>`.
 
 ## Generated source lifecycle & directory isolation
 

@@ -40,14 +40,10 @@ Preferred standard: C++20, falling back to C++17 if necessary.
 Provide an approved `testlib.h` installation. The generated C++ source must use:
 
 ```cpp
-#include <testlib.h>
-```
-
-never:
-
-```cpp
 #include "testlib.h"
 ```
+
+Do not use the angle-bracket form `#include <testlib.h>`.
 
 ## Execution limits
 
@@ -70,4 +66,4 @@ The mandatory verifier skill is:
 .agents/skills/offline-package-verifier/SKILL.md
 ```
 
-It must run without Polygon API calls. The agent generates the verifier locally for the detected host and uses the strongest locally available XML/JSON tooling plus real compile/runtime checks. The user-provided Polygon package is the structural golden template.
+It must run without Polygon API calls. The agent generates the verifier locally for the detected host and uses the strongest locally available XML/JSON tooling plus real compile/runtime checks. The user-provided Polygon package is the structural golden template. Final output includes the Polygon ZIP, Themis ZIP, and (after both ZIPs pass verification) a standalone statement Markdown file.

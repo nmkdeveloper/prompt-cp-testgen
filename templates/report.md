@@ -11,7 +11,8 @@
 - Reconstructed statement: `problem.md`
 - Samples: {{SAMPLE_COUNT}}
 - Subtasks: {{SUBTASK_COUNT}}
-- Final tests: {{FINAL_TEST_COUNT}} (multiple of 10: {{MULTIPLE_OF_10_CONFIRMED}})
+- Scoring mode: {{SCORING_MODE}}
+- Final tests: {{FINAL_TEST_COUNT}} (official target: {{OFFICIAL_TEST_COUNT}})
 - Difficulty mode: {{DIFFICULTY_MODE}} (AUTO by default; MAX only when explicitly requested)
 - Problem score: {{PROBLEM_SCORE}} (statement points or 1đ default)
 - Candidate tests generated: {{CANDIDATE_COUNT}}
@@ -22,6 +23,22 @@
 | Candidate | Type | Verified | Brute scope | Adversarial | Benchmark |
 |---|---|---|---:|---|---|
 | {{REFERENCE_SOURCE}} | {{REFERENCE_TYPE}} | {{REFERENCE_STATUS}} | {{BRUTE_SCOPE}} | {{ADVERSARIAL_STATUS}} | {{BENCHMARK_STATUS}} |
+
+## Test count allocation by active scoring mode
+
+| ID | Score mode / percentage | Target tests | Actual tests | Sample slot match | Special-case coverage | Max-boundary tests | Deviation reason |
+|---|---:|---:|---:|---:|---|---:|---|
+| {{TEST_ALLOCATION_ROWS}} |
+
+## Test-Level Scoring Audit (when `TEST_LEVEL_FIXED`)
+
+- Scoring mode: {{SCORING_MODE}}
+- Official tests / generated tests: {{OFFICIAL_TEST_COUNT}} / {{FINAL_TEST_COUNT}}
+- Per-test time limit: {{PER_TEST_TIME_LIMIT}}
+- Per-test maximum / total maximum points: {{PER_TEST_MAX_POINTS}} / {{TOTAL_MAX_POINTS}}
+- Scorer formula and branch audit: {{SCORER_FORMULA_AUDIT}}
+- RGK/RTS/reference/awarded-points matrix: {{RGK_RTS_MATRIX}}
+- Samples included as official slots / omitted from scored suite: {{SAMPLE_SLOT_MATCHES}} / {{SAMPLES_OMITTED}}
 
 ## Subtasks
 
@@ -46,7 +63,9 @@
 
 ## Verification
 
-- Test count multiple of 10: {{MULTIPLE_OF_10_STATUS}}
+- Test count matches active scoring mode (`TEST_LEVEL_FIXED` exact count/matrix or percentage allocation): {{TEST_COUNT_POLICY_STATUS}}
+- Per-test scoring formula and branch audit (if applicable): {{TEST_LEVEL_SCORING_STATUS}}
+- Test-level matrix, RGK/RTS and per-test points/time (if applicable): {{TEST_LEVEL_AUDIT_STATUS}}
 - Output statistics & anti-O(1) diversity: {{OUTPUT_DIVERSITY_STATUS}}
 - Problem score matches statement/default: {{PROBLEM_SCORE_STATUS}}
 - Validator: {{VALIDATOR_STATUS}}
@@ -56,11 +75,11 @@
 - Benchmark: {{BENCHMARK_STATUS}}
 - Manual testcase editing detected: {{MANUAL_EDIT_STATUS}}
 - Strict I/O whitespace compliance: {{IO_WHITESPACE_STATUS}}
-- LaTeX subscript escaping ($s\_1$): {{LATEX_SUBSCRIPT_STATUS}}
+- Standard LaTeX syntax (subscripts, literal underscores, balanced delimiters): {{LATEX_STATUS}}
 - TeX/Markdown/Characters sanitization: {{STATEMENT_SANITIZATION_STATUS}}
 - Vietnamese Unicode (NFC/UTF-8): {{VIETNAMESE_UNICODE_STATUS}}
 
-## Packaging (Dual Packaging)
+## Packaging & Final Statement (Three Deliverables)
 
 - Polygon staging: `{{PACKAGE_DIR}}`
 - Polygon ZIP: `{{POLYGON_ZIP_PATH}}`
@@ -70,6 +89,10 @@
 - Themis package audit: {{THEMIS_PACKAGE_STATUS}}
 - Polygon output ZIP SHA-256: {{POLYGON_ZIP_SHA256}}
 - Themis output ZIP SHA-256: {{THEMIS_ZIP_SHA256}}
+- Standalone statement Markdown: `{{STATEMENT_MD_PATH}}`
+- Statement Markdown size: {{STATEMENT_MD_SIZE}}
+- Statement Markdown SHA-256: {{STATEMENT_MD_SHA256}}
+- Statement Markdown audit: {{STATEMENT_MD_STATUS}}
 - Output directory: `outputs/<problem-id>/`
 
 ## Recovery / anomalies
@@ -99,3 +122,18 @@
 |---|---|---|---|---|
 | English | PASS/FAIL | PASS/FAIL | PASS/FAIL | PASS/FAIL |
 | Vietnamese | PASS/FAIL | PASS/FAIL | PASS/FAIL | PASS/FAIL |
+
+
+## Subtask-aware trap tests and MAX-boundary policy
+
+Every trap, adversarial, corner-case, or special test must belong to a specific subtask and satisfy **all constraints of that subtask**, including its maximum input bounds and any structural restrictions. Never place a test that exceeds a subtask's limits into that subtask merely because it targets a bug or weak solution.
+
+When the user requests MAX difficulty, trap tests must also be generated at the maximum permitted scale of their assigned subtask whenever the trap's logic can be preserved at that scale. This prevents weak solutions from passing a trap only because it was placed in an easier or smaller subtask.
+
+For each trap test, record in the test plan/report:
+- intended subtask and its score percentage;
+- exact bounds/structural constraints it satisfies;
+- which bug or incorrect approach it targets;
+- whether it reaches the subtask's maximum limit (and if not, why the trap requires a smaller/exceptional case).
+
+Keep inherently small special cases (such as N=1, empty/minimal input, or a logically necessary tiny counterexample) as explicit exceptions, but do not mislabel them as MAX-boundary tests. Ensure each subtask's final/boundary tests actually reach its maximum values and its trap tests do not violate that subtask's constraints.

@@ -52,7 +52,7 @@ TESTS/
 
 IMPORTANT
   Test 01..Nsamples = original samples, byte-faithfully preserved.
-  Final test count = dynamically calculated optimal count (covering all subtasks and test types) on success.
+  Final test count is percentage-based: 1% = 1 test on a 100-test baseline; allocate each subtask by its score percentage and preserve samples/coverage.
   Killer tests must be distributed, not clustered in one final block.
   Every subtask ends with multiple max-boundary tests whenever feasible.
   Do not manually edit generated tests or answers.
@@ -69,3 +69,18 @@ TUTORIAL CONTRACT
   Successful default package contains both English and Vietnamese tutorials whenever tutorials are supported.
   Preserve supplied tutorial source language; translate only the missing default language faithfully.
   Keep problem.xml, statements/*/tutorial.tex, statement-sections/*/tutorial.tex and problem-properties.json synchronized.
+
+
+## Subtask-aware trap tests and MAX-boundary policy
+
+Every trap, adversarial, corner-case, or special test must belong to a specific subtask and satisfy **all constraints of that subtask**, including its maximum input bounds and any structural restrictions. Never place a test that exceeds a subtask's limits into that subtask merely because it targets a bug or weak solution.
+
+When the user requests MAX difficulty, trap tests must also be generated at the maximum permitted scale of their assigned subtask whenever the trap's logic can be preserved at that scale. This prevents weak solutions from passing a trap only because it was placed in an easier or smaller subtask.
+
+For each trap test, record in the test plan/report:
+- intended subtask and its score percentage;
+- exact bounds/structural constraints it satisfies;
+- which bug or incorrect approach it targets;
+- whether it reaches the subtask's maximum limit (and if not, why the trap requires a smaller/exceptional case).
+
+Keep inherently small special cases (such as N=1, empty/minimal input, or a logically necessary tiny counterexample) as explicit exceptions, but do not mislabel them as MAX-boundary tests. Ensure each subtask's final/boundary tests actually reach its maximum values and its trap tests do not violate that subtask's constraints.

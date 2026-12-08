@@ -53,7 +53,7 @@ files/
 For testlib-based C++ files the required include is:
 
 ```cpp
-#include <testlib.h>
+#include "testlib.h"
 ```
 
 The final package should contain the actual `testlib.h` used by the build when the target profile requires testlib.
@@ -74,7 +74,7 @@ All Vietnamese statement files (`statements/vietnamese/`), properties JSON, and 
 - **Normalization**: Unicode Normalization Form C (NFC) must be enforced via `unicodedata.normalize('NFC', text)`. Decomposed characters (NFD) can cause tone mark detachment or broken rendering in Pandoc and web browsers.
 - **Diacritics Preservation**: Never strip, drop, or transliterate Vietnamese letters (`đ, Đ, ư, ơ, ê, ô, ă, â` and all accented vowels).
 - **Sanitization Boundary**: The disallowed character set `{ '“', '”', '‘', '’', '−', 'ﬀ', 'ﬁ', 'ﬂ', 'ﬃ', 'ﬄ' }` must never affect Vietnamese letters or accents.
-- **LaTeX Subscript Escaping**: Do NOT use raw `$s_1$` or `$a_i$`; math subscripts MUST escape underscores with backslash (`$s\_1$`, `$a\_i$`, `$dp\_{i, j}$`) to avoid Markdown italic corruption.
+- **Standard LaTeX math**: Use normal subscript syntax (`$s_1$`, `$a_i$`, `$dp_{i,j}$`); do not escape `_` when it denotes a subscript. Use a single `\_` only to render a literal underscore character.
 
 Recommended structure, matching the reference package:
 
@@ -112,7 +112,7 @@ The exact set of `tutorial`, `notes`, `legend`, `input`, `output`, and example s
 
 ## Tests
 
-Successful problems have a dynamically calculated optimal test suite covering all subtasks and essential test types (total test count must always be a multiple of 10, e.g. 10, 20, 30, 40, 50, 60, 70, 80, 90, 100... except for specialized problem types):
+For ordinary subtask-scored problems, use percentage-based test allocation: on a 100-test baseline, 1% = 1 test, allocated per subtask with samples and essential test types within each budget. If the source defines `TEST_LEVEL_FIXED`, its exact test count/matrix and per-test score policy override this baseline; do not append samples beyond the matrix. See `TEST_LEVEL_SCORING.md`.
 
 ```text
 01 ... NN
@@ -184,7 +184,7 @@ The descriptor must be internally consistent with every packaged path and artifa
 
 Unless explicitly specified otherwise in the reconstructed problem statement, standard package defaults conforming to Fura Online Judge (`references/codeforces_polygon.py`, strictly READONLY) are:
 
-- **Time limit**: Default **1s** (`<time-limit>1000</time-limit>` milliseconds). FuraOJ parses this as seconds: `float(testset.find('time-limit').text) / 1000` = `1.0`s.
+- **Time limit**: Default **1s** only when the statement is silent (`<time-limit>1000</time-limit>` milliseconds). Preserve an explicit statement limit (e.g. 10s = 10000 ms). FuraOJ parses this as seconds: `float(testset.find('time-limit').text) / 1000` = `1.0`s.
 - **Memory limit**: Default **1 GB RAM** (`<memory-limit>1073741824</memory-limit>` bytes). FuraOJ parses this into kilobytes: `int(testset.find('memory-limit').text) // 1024` = `1048576` KB (1024 MB).
 - **Points**: Equal to points explicitly stated in the problem statement (e.g. 100, 70, 10). If not specified in the statement, default to **1đ** (1 point). For non-batched/standard tests, FuraOJ's importer sets `last_case.points = 1` if `total_points == 0`, giving 1 point total for solving the problem. For subtasks, point allocations should sum to the statement points or 1đ default.
 
@@ -214,3 +214,18 @@ Do not copy:
 - its answers
 
 Only the package structure and proven file-role conventions are reusable.
+
+
+## Subtask-aware trap tests and MAX-boundary policy
+
+Every trap, adversarial, corner-case, or special test must belong to a specific subtask and satisfy **all constraints of that subtask**, including its maximum input bounds and any structural restrictions. Never place a test that exceeds a subtask's limits into that subtask merely because it targets a bug or weak solution.
+
+When the user requests MAX difficulty, trap tests must also be generated at the maximum permitted scale of their assigned subtask whenever the trap's logic can be preserved at that scale. This prevents weak solutions from passing a trap only because it was placed in an easier or smaller subtask.
+
+For each trap test, record in the test plan/report:
+- intended subtask and its score percentage;
+- exact bounds/structural constraints it satisfies;
+- which bug or incorrect approach it targets;
+- whether it reaches the subtask's maximum limit (and if not, why the trap requires a smaller/exceptional case).
+
+Keep inherently small special cases (such as N=1, empty/minimal input, or a logically necessary tiny counterexample) as explicit exceptions, but do not mislabel them as MAX-boundary tests. Ensure each subtask's final/boundary tests actually reach its maximum values and its trap tests do not violate that subtask's constraints.

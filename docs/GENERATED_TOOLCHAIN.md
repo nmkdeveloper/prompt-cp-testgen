@@ -36,8 +36,8 @@ Immediately after confirming the problem statement/input files exist, the very f
 
 The generated protected runner must enforce hard time limits on every executed program:
 - **Differentiated hard time limits**:
-  - **Solutions & Mutants**: Strict **1000 ms** limit (1.0 second wall/CPU time).
-  - **Generators & Tooling**: Enforced calibrated hard time limit computed dynamically by running a lightweight host micro-benchmark measuring FLOPS/compute throughput.
+  - **Contestant/reference/mutant runs**: The problem statement's per-test time limit (fallback 1000 ms only when unspecified).
+  - **Internal helpers** (generators, validators, checkers under development and orchestration): 1000 ms wall/CPU and 1 GiB RAM; a calibrated hard limit may be used for generator-heavy workloads only when separately justified.
 - **Infinite loops & recursion**: Automatically detect and break execution when child processes run past their hard time limit due to infinite loops (`while(true)`), infinite recursion (deep stack hangs), or exponential algorithms.
 - **Process-tree termination**: When the timeout limit is reached or a runaway break is triggered, forcefully kill the entire process tree (parent executable and all spawned descendant processes).
 - **Zero background leakage**: Guarantee that no orphaned or zombie tasks remain running in the OS.
@@ -83,13 +83,13 @@ Do not assume that one pre-written runner will behave identically across Windows
 When C++ testlib is used, the source MUST contain exactly:
 
 ```cpp
-#include <testlib.h>
+#include "testlib.h"
 ```
 
 and MUST NOT contain:
 
 ```cpp
-#include "testlib.h"
+#include <testlib.h>
 ```
 
 The agent must locate or configure the installed testlib include directory and verify the generated source before compilation.
@@ -110,7 +110,7 @@ The generated C++/script toolchain may be internal during test engineering, but 
 The generated package-side C++ testlib components must use:
 
 ```cpp
-#include <testlib.h>
+#include "testlib.h"
 ```
 
 The actual `testlib.h` used for compilation must be copied into `files/testlib.h` when required by the package profile.

@@ -7,17 +7,17 @@ Non-negotiable principles:
 - Read all supplied problem resources before generating final tests.
 - Reconstruct a complete `problem.md` without changing statement semantics.
 - Right after verifying problem statement existence, immediately check system availability of `g++` and `python`. If either is missing, automatically download portable standalone builds from trusted sources and configure the environment to use them throughout execution.
-- Preserve original sample inputs/outputs exactly; samples go first.
+- Preserve original sample inputs/outputs exactly in statement artifacts. Ordinary problems put samples first in the scored suite; `TEST_LEVEL_FIXED` problems include samples only when they match an explicitly scored slot, never as extra tests.
 - Never invent or silently repair the statement, samples, constraints, scoring or explicit filenames.
 - Prefer supplied AC/reference code, but verify it with brute/adversarial checks before promoting it to the reference.
 - Dynamically design subtasks; prefer nested ladders when naturally possible and use meaningful structural subtasks when appropriate.
 - Follow `docs/DIFFICULTY_MODES.md`: use `AUTO` by default; on an explicit maximum-difficulty request, use `MAX` with principal tests at each subtask's effective maximum limits plus separately audited special/edge cases. Do not use a smooth size ramp in `MAX` mode.
-- Dynamically calculate the optimal, reasonable number of final tests (no rigid 100-test requirement); ensure the total number of testcases is always a multiple of 10 (except for special problem types) such as 10, 20, 30, 40, 50, 60, 70, 80, 90, 100...; the suite MUST completely cover all subtasks as well as all essential test types (samples, minimal/boundary, brute-verified, structural/special cases, distributed adversarial killers, max-boundary stress, zero/no-solution).
+- Apply the scoring-policy precedence in `docs/TEST_LEVEL_SCORING.md`: `TEST_LEVEL_FIXED` exact test counts/matrices and per-test score formulas override percentage-based subtask allocation and never permit extra sample/special/MAX tests. Only when no fixed test-level scoring contract exists, allocate tests by subtask percentage (1% = 1 test on a 100-test baseline).
 - Put multiple meaningful max-boundary tests at the end of each subtask whenever feasible.
-- Use testlib for direct C++ test-engineering components where applicable and include it as `#include <testlib.h>` only.
+- Use testlib for direct C++ test-engineering components where applicable and include it as `#include "testlib.h"` only.
 - Do not manually edit generated `.in/.out` files. Fix source and regenerate.
 - Output statistics & answer diversity: compile statistical frequency analysis of outputs across all non-sample tests; if there are too many identical outputs (excluding samples and problem-specific structural exceptions), modify generator code and regenerate tests from scratch until satisfied. Ensure output diversity across the entire spectrum (some small, some large, broad spread) and actively prevent trivial $O(1)$ solutions from succeeding (except for special problem types). Keep answers generated from the verified reference and include a small number of valid no-solution/zero cases when applicable.
-- Every untrusted executable must be run through an agent-generated native protected runner with 1 GiB RAM and enforced hard time limits: solutions and mutant codes have a strict 1000 ms limit; generators and tooling codes have a calibrated hard limit derived from a host FLOPS benchmark. Include an active auto-break watchdog that terminates runaway execution (infinite loops, infinite recursion) and kills the entire process tree.
+- Every untrusted executable must be run through an agent-generated native protected runner with 1 GiB RAM and enforced differentiated hard time limits: contestant/reference/mutant runs honor the statement-defined per-test limit (fallback 1000 ms only when unspecified); internal helpers use 1000 ms; generator-heavy work may use a calibrated allowance. Include an active watchdog and kill the entire process tree on violation.
 - Token economy in generated code: generate dense, compact code (multiple statements per line where practical) and concise variable/function names to conserve tokens without altering semantics.
 - Code comments convention: comment only on functions that genuinely require explanation; comments must strictly state core logic, inputs, and return value, and must be written exclusively in English.
 - Generate runtime tooling per detected OS/toolchain; prefer C++ for solution/brute/generator/validator/checker/benchmark/runner code.
@@ -26,9 +26,10 @@ Non-negotiable principles:
 - Log significant work incrementally and write a detailed final report.
 - Do not ask the user for approval during autonomous execution.
 - If a problem becomes unrecoverably abnormal after reasonable automatic recovery, write `FAIL`, document it, skip the problem in batch mode and continue.
-- Isolated work directory: Always create a dedicated working directory `work/<problem-id>/` (where `<problem-id>` is the problem code/identifier) and perform all problem-related work within it. All problem source files (`.cpp`, `.py`, `.h`, `.sh`, or any other code), all compiled binaries (`.exe`, ELF executables, `.o`), candidate tests, logs, `todo.md`, `report.md`, staging folders, and all intermediate artifacts MUST reside inside `work/<problem-id>/`. The final Polygon and Themis package ZIPs are exported separately to `outputs/<problem-id>/<problem-id>-polygon.zip` and `outputs/<problem-id>/<problem-id>-themis.zip`.
-- Dual packaging requirement: Generate two final test package ZIPs on success inside `outputs/<problem-id>/`: (1) Polygon Full Package ZIP (`outputs/<problem-id>/<problem-id>-polygon.zip` for FuraOJ / Polygon), and (2) Standard Themis Package ZIP (`outputs/<problem-id>/<problem-id>-themis.zip` for Themis grading software).
-- AI Agent Todo List & Task Tracking: Maintain a persistent, structured checklist at `work/<problem-id>/todo.md` following `docs/TODO_LIST_PROTOCOL.md` throughout execution. Track task states with standard markers (`- [ ]`, `- [-]`, `- [x]`, `- [!]`), enforce strictly one task in progress at a time, dynamically insert recovery subtasks upon failure, and verify all tasks are completed before declaring final success.
+- Isolated work directory: Always create a dedicated working directory `work/<problem-id>/` (where `<problem-id>` is the problem code/identifier) and perform all problem-related work within it. All problem source files (`.cpp`, `.py`, `.h`, `.sh`, or any other code), all compiled binaries (`.exe`, ELF executables, `.o`), candidate tests, logs, `todo.md`, `report.md`, staging folders, and all intermediate artifacts MUST reside inside `work/<problem-id>/`. The final Polygon and Themis package ZIPs are exported to `outputs/<problem-id>/<problem-id>-polygon.zip` and `outputs/<problem-id>/<problem-id>-themis.zip`; after both ZIPs pass archive verification, export the standalone statement to `outputs/<problem-id>/<problem-id>-statement.md`.
+- Dual ZIP packaging requirement: Generate two final test package ZIPs on success inside `outputs/<problem-id>/`: (1) Polygon Full Package ZIP (`outputs/<problem-id>/<problem-id>-polygon.zip` for FuraOJ / Polygon), and (2) Standard Themis Package ZIP (`outputs/<problem-id>/<problem-id>-themis.zip` for Themis grading software). After both pass archive-level verification, also generate `outputs/<problem-id>/<problem-id>-statement.md` as the standalone canonical statement.
+- Scoring precedence: before generating tests, inspect `docs/TEST_LEVEL_SCORING.md`; fixed per-test scoring/matrices override subtask percentage allocation.
+- AI Agent Todo List & Task Tracking: Maintain a persistent, structured checklist at `work/<problem-id>/todo.md` following `docs/TODO_LIST_PROTOCOL.md` throughout execution. Track task states with standard markers (`- [ ]`, `- [-]`, `- [x]`, `- [!]`), enforce strictly one task in progress at a time, dynamically insert recovery subtasks upon failure, and verify all tasks are completed before declaring final success, including the post-ZIP statement Markdown export.
 
 
 
@@ -42,7 +43,7 @@ Golden Package Profile (FuraOJ Polygon Full Package)
   - **1s time** limit (`<time-limit>1000</time-limit>` milliseconds, parsed by FuraOJ as `1.0` second).
   - **Problem score**: equals the points specified in the problem statement; if not specified, defaults to **1đ** (1 point: unbatched / non-partial imports assign `last_case.points = 1` yielding 1đ total for the problem, or default problem point value 1đ).
 - Produce the same categories of artifacts when applicable: `problem.xml`, `tests/`, `statements/`, `statement-sections/`, `files/`, `solutions/`, `stresses/`, `scripts/`, `doall.sh`, `doall.bat`, `wipe.sh`, `wipe.bat`, root checker mirrors, solution `.desc` metadata, generated platform binaries, validator/checker tests, and `tags`.
-- Include `files/testlib.h` in the final Polygon package when the target profile uses testlib, and ensure all testlib-based C++ sources contain exactly `#include <testlib.h>`.
+- Include `files/testlib.h` in the final Polygon package when the target profile uses testlib, and ensure all testlib-based C++ sources contain exactly `#include "testlib.h"`.
 - Do not guess Polygon XML structures for features that are not evidenced by the golden template or verified platform knowledge; preserve/emit only valid package schema.
 - Final `problem.xml` must reference every packaged source/binary/resource path consistently.
 - On successful processing, final tests are contiguous `tests/01` through `tests/NN` with corresponding `tests/01.a` through `tests/NN.a` (%02d pattern preferred).
@@ -81,7 +82,7 @@ Distributed Wrong-Solution Killer Requirement
 
 ## Offline package verification (mandatory)
 
-Before declaring final packages successful, run the `offline-package-verifier` skill. Do not rely on Polygon API calls. The verifier is generated by the agent for the current host and may use locally available `defusedxml`, `lxml`, `xmlschema`, and `jsonschema` when appropriate, with standard-library fallbacks. It must perform layered verification: safe ZIP inspection of both Polygon and Themis packages, golden-package comparison, XML/schema/semantic validation, reference/path integrity, immutable sample verification, comprehensive test-suite validation (covering all subtasks and test types), Themis package structure (`<problemname>/TEST[ID]/<problemname>.<ext>`) and byte-for-byte fidelity, testlib/checker/validator runtime checks, reference/brute differential checks, wrong-solution attacks, benchmark evidence and reproducibility. A ZIP that merely opens or parses is not considered valid.
+Before declaring final deliverables successful, run the `offline-package-verifier` skill and its post-ZIP standalone Markdown verification layer. Do not rely on Polygon API calls. The verifier is generated by the agent for the current host and may use locally available `defusedxml`, `lxml`, `xmlschema`, and `jsonschema` when appropriate, with standard-library fallbacks. It must perform layered verification: safe ZIP inspection of both Polygon and Themis packages, golden-package comparison, XML/schema/semantic validation, reference/path integrity, immutable sample verification, comprehensive test-suite validation (covering all subtasks and test types), Themis package structure (`<problemname>/TEST[ID]/<problemname>.<ext>`) and byte-for-byte fidelity, testlib/checker/validator runtime checks, reference/brute differential checks, wrong-solution attacks, benchmark evidence and reproducibility. A ZIP that merely opens or parses is not considered valid.
 
 
 Fura Online Judge (FuraOJ) importer source-of-truth rule
@@ -97,7 +98,7 @@ Fura Online Judge (FuraOJ) importer source-of-truth rule
   - Replace Unicode minus `−` with ASCII `-`.
   - Expand ligatures `ﬀ`, `ﬁ`, `ﬂ`, `ﬃ`, `ﬄ` to `ff`, `fi`, `fl`, `ffi`, `ffl`.
   - Format math strictly with `$ ... $` (inline) and `$$ ... $$` (display). Escape literal dollars as `\$`.
-  - **Subscript Underscore Escaping in LaTeX (`$s\_1$` mandatory)**: Do NOT use raw `$s_1$` or `$a_i$`; all subscripts in LaTeX math MUST escape underscores with a backslash: `$s\_1$`, `$a\_i$`, `$dp\_{i, j}$`, `$x\_{max}$` due to site-specific markdown parser behavior (FuraOJ / DMOJ / Martor interprets unescaped `_` inside math as Markdown italic emphasis, corrupting the formula before MathJax/KaTeX rendering).
+  - **Standard LaTeX math**: write subscripts normally (`$U_i$`, `$A_{i+1}$`, `$dp_{i,j}$`) without escaping `_`. Use a single `\_` only for a literal underscore character; never double/triple-escape it.
   - Verify that all referenced images exist within the statement folder.
 - **Vietnamese Unicode Support (NFC & UTF-8)**:
   - Full native support for Vietnamese Unicode: all Vietnamese statements (`statements/vietnamese/`), problem names, scoring, notes, and tutorials must fully preserve Vietnamese diacritics and letters (`à, á, ả, ã, ạ, ă, ằ, ắ, ẳ, ẵ, ặ, â, ầ, ấ, ẩ, ẫ, ậ, è, é, ẻ, ẽ, ẹ, ê, ề, ế, ể, ễ, ệ, ì, í, ỉ, ĩ, ị, ò, ó, ỏ, õ, ọ, ô, ồ, ố, ổ, ỗ, ộ, ơ, ờ, ớ, ở, ỡ, ợ, ù, ú, ủ, ũ, ụ, ư, ừ, ứ, ử, ữ, ự, ỳ, ý, ỷ, ỹ, ỵ, đ, Đ` and uppercase variants).
@@ -148,7 +149,7 @@ The final default package must contain both English and Vietnamese tutorials whe
 ## RUNAWAY WATCHDOG & PROCESS TREE KILL
 
 - **Hard Time Limits for All Executables**:
-  - **Solutions & Mutants**: All solution codes (reference, brute force, wrong solutions WA/TLE/RE) have an absolute strict hard time limit of **1000 ms** (1.0 second).
+  - **Solutions & Mutants**: Reference, contestant and wrong-solution executions use the problem statement's per-test limit; use **1000 ms** only when no limit is provided.
   - **Generators & Tooling Code**: All generator, validator, checker, and auxiliary code must also have an enforced hard time limit. This limit is calibrated empirically based on host environment capabilities by running a quick host micro-benchmark to estimate FLOPS/throughput and assigning a reasonable hard limit (e.g. allowing complex generation on slower CPUs while strictly bounding runaway time).
 - **Auto-Break Runaway Execution**: The protected runner must actively detect and interrupt code that executes past its designated hard time limit due to infinite loops (`while(true)`), infinite recursion (stack overflows or hangs), or exponential search spaces.
 - **Process Tree Kill**: When runaway execution is broken or a hard limit is exceeded, forcefully terminate the entire process tree (parent process and all spawned child processes/tasks).
@@ -201,6 +202,20 @@ To prevent workspace clutter, isolate test generation artifacts, and ensure clea
   - Themis staging folder: `work/<problem-id>/themis-package/<problem-id>/`.
   - Final Polygon package ZIP: `outputs/<problem-id>/<problem-id>-polygon.zip`.
   - Final Themis package ZIP: `outputs/<problem-id>/<problem-id>-themis.zip`.
+  - Final standalone statement Markdown (created after both ZIPs pass verification): `outputs/<problem-id>/<problem-id>-statement.md`.
   - Both final ZIP files MUST reside inside `outputs/<problem-id>/` and must pass archive-level verification there.
 
 
+## Subtask-aware trap tests and MAX-boundary policy
+
+Every trap, adversarial, corner-case, or special test must belong to a specific subtask and satisfy **all constraints of that subtask**, including its maximum input bounds and any structural restrictions. Never place a test that exceeds a subtask's limits into that subtask merely because it targets a bug or weak solution.
+
+When the user requests MAX difficulty, trap tests must also be generated at the maximum permitted scale of their assigned subtask whenever the trap's logic can be preserved at that scale. This prevents weak solutions from passing a trap only because it was placed in an easier or smaller subtask.
+
+For each trap test, record in the test plan/report:
+- intended subtask and its score percentage;
+- exact bounds/structural constraints it satisfies;
+- which bug or incorrect approach it targets;
+- whether it reaches the subtask's maximum limit (and if not, why the trap requires a smaller/exceptional case).
+
+Keep inherently small special cases (such as N=1, empty/minimal input, or a logically necessary tiny counterexample) as explicit exceptions, but do not mislabel them as MAX-boundary tests. Ensure each subtask's final/boundary tests actually reach its maximum values and its trap tests do not violate that subtask's constraints.

@@ -11,8 +11,24 @@
 - [ ] Phase 8: Oracle Differential Verification (Brute vs Reference)
 - [ ] Phase 9: Wrong Solution Analysis & Distributed Killer Attacks
 - [ ] Phase 10: Benchmark & Performance Sensitivity Profiling
-- [ ] Phase 11: Dynamic Optimal Test Selection (Multiple of 10, Output Diversity & Anti-O(1) Audit)
-- [ ] Phase 12: Strict Formatting & Whitespace Audit (Zero trailing spaces, LaTeX `$s\_1$` escaping)
+- [ ] Phase 11: Scoring-Mode-Aware Test Selection (Fixed Test Matrix or Percentage Budgets, Sample Matching, Output Diversity & Anti-O(1) Audit)
+- [ ] Phase 12: Strict Formatting & Whitespace Audit (test files, Markdown, standard LaTeX)
 - [ ] Phase 13: Dual Packaging & Export to outputs/<problem-id>/ (Polygon + Themis ZIPs)
-- [ ] Phase 14: Offline Package Verification & Importer Synchronization Check
-- [ ] Phase 15: Final Execution Report Generation (`report.md`)
+- [ ] Phase 14: Offline Package Verification & Archive-Level ZIP Audit
+- [ ] Phase 15: Export Canonical Statement Markdown (after both ZIPs pass verification)
+- [ ] Phase 16: Final Execution Report Generation (`report.md`)
+
+
+## Subtask-aware trap tests and MAX-boundary policy
+
+Every trap, adversarial, corner-case, or special test must belong to a specific subtask and satisfy **all constraints of that subtask**, including its maximum input bounds and any structural restrictions. Never place a test that exceeds a subtask's limits into that subtask merely because it targets a bug or weak solution.
+
+When the user requests MAX difficulty, trap tests must also be generated at the maximum permitted scale of their assigned subtask whenever the trap's logic can be preserved at that scale. This prevents weak solutions from passing a trap only because it was placed in an easier or smaller subtask.
+
+For each trap test, record in the test plan/report:
+- intended subtask and its score percentage;
+- exact bounds/structural constraints it satisfies;
+- which bug or incorrect approach it targets;
+- whether it reaches the subtask's maximum limit (and if not, why the trap requires a smaller/exceptional case).
+
+Keep inherently small special cases (such as N=1, empty/minimal input, or a logically necessary tiny counterexample) as explicit exceptions, but do not mislabel them as MAX-boundary tests. Ensure each subtask's final/boundary tests actually reach its maximum values and its trap tests do not violate that subtask's constraints.

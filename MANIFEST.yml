@@ -1,24 +1,26 @@
 bundle:
   name: oj-test-engineering-antigravity-cursor
-  version: 2.5.0
-  purpose: autonomous single-agent competitive-programming test engineering and Polygon packaging
+  version: 2.8.0
+  purpose: autonomous single-agent competitive-programming test engineering with Polygon,
+    Themis and standalone statement outputs
 platforms:
-  - antigravity
-  - cursor
+- antigravity
+- cursor
 shared_skill_root: .agents/skills
 main_skill: .agents/skills/oj-test-engineering/SKILL.md
 antigravity_rules: .agents/rules
 cursor_rules: .cursor/rules
 antigravity_primary_agent: .agents/agents/oj-test-engineer/agent.md
 core_artifacts:
-  - README.md
-  - PROMPT.md
-  - INSTALL.md
-  - AGENTS.md
-  - docs/
-  - schemas/
-  - templates/
-  - vendor/testlib/
+- README.md
+- PROMPT.md
+- INSTALL.md
+- AGENTS.md
+- docs/
+- schemas/
+- templates/
+- vendor/testlib/
+- docs/TEST_LEVEL_SCORING.md
 policy_changes:
   runtime_sources_bundled: false
   agent_generates_runtime_sources: true
@@ -34,21 +36,39 @@ policy_changes:
   task_tracking_required: true
   todo_list_protocol: docs/TODO_LIST_PROTOCOL.md
   work_directory_isolation: true
-  work_directory_pattern: "work/<problem-id>/"
-  output_directory_pattern: "outputs/<problem-id>/"
-  difficulty_modes: [auto, max]
-  max_mode_principal_tests: "effective maximum valid limits per subtask"
+  work_directory_pattern: work/<problem-id>/
+  output_directory_pattern: outputs/<problem-id>/
+  difficulty_modes:
+  - auto
+  - max
+  max_mode_principal_tests: effective maximum valid limits per subtask
+  testlib_include: '#include "testlib.h"'
+  statement_markdown_output: outputs/<problem-id>/<problem-id>-statement.md
+  statement_markdown_after_zip_verification: true
+  scoring_mode_detection: TEST_LEVEL_FIXED overrides subtask-percentage allocation
+    when fixed per-test scoring/count/matrix exists
+  test_level_fixed_scoring: exact official count; per-test scoring formula; samples
+    included only on official scored slots
+  statement_defined_test_time_limit: contestant/reference/mutant runs honor statement
+    limit; internal helpers remain 1s protected
 notes:
-  - testlib.h is an external dependency and is not vendored as a frozen snapshot.
-  - Final Polygon ZIPs are generated per problem and are not included in this bundle.
-  - Default Polygon statement languages are English and Vietnamese.
-  - The user-provided Polygon package is the golden structural template for FuraOJ-compatible Full Packages.
-  - No generic runtime Python/C++ implementation is bundled. The agent generates tooling per actual problem and host.
-  - Offline package verification is mandatory and does not depend on Polygon API.
-  - All problem-specific source, intermediates, logs, reports, and package staging must be isolated inside work/<problem-id>/.
-  - Verified final Polygon and Themis ZIPs must be exported to outputs/<problem-id>/.
-  - Explicit maximum-difficulty requests activate MAX mode: principal tests hit each subtask effective maximum limits, while special cases remain covered separately.
-
+- testlib.h is an external dependency and is not vendored as a frozen snapshot.
+- Final Polygon ZIPs are generated per problem and are not included in this bundle.
+- Default Polygon statement languages are English and Vietnamese.
+- The user-provided Polygon package is the golden structural template for FuraOJ-compatible
+  Full Packages.
+- No generic runtime Python/C++ implementation is bundled. The agent generates tooling
+  per actual problem and host.
+- Offline package verification is mandatory and does not depend on Polygon API.
+- All problem-specific source, intermediates, logs, reports, and package staging must
+  be isolated inside work/<problem-id>/.
+- Verified final Polygon and Themis ZIPs must be exported to outputs/<problem-id>/.
+- After both ZIPs pass archive-level verification, export a standalone canonical statement
+  Markdown to outputs/<problem-id>/<problem-id>-statement.md.
+- Explicit maximum-difficulty requests activate MAX mode: principal tests hit each
+    subtask effective maximum limits, while special cases remain covered separately.
+- TEST_LEVEL_FIXED scoring takes precedence over percentage-based subtask test allocation;
+  unmatched statement samples are not extra scored tests.
 skills:
   offline_package_verifier: .agents/skills/offline-package-verifier/SKILL.md
   polygon_importer_tester: .agents/skills/polygon-importer-tester/SKILL.md
@@ -57,6 +77,20 @@ verification:
   polygon_api_authoritative: false
   layered_required: true
   golden_template_required: true
-
 references:
   importer_source: references/codeforces_polygon.py
+
+
+## Subtask-aware trap tests and MAX-boundary policy
+
+Every trap, adversarial, corner-case, or special test must belong to a specific subtask and satisfy **all constraints of that subtask**, including its maximum input bounds and any structural restrictions. Never place a test that exceeds a subtask's limits into that subtask merely because it targets a bug or weak solution.
+
+When the user requests MAX difficulty, trap tests must also be generated at the maximum permitted scale of their assigned subtask whenever the trap's logic can be preserved at that scale. This prevents weak solutions from passing a trap only because it was placed in an easier or smaller subtask.
+
+For each trap test, record in the test plan/report:
+- intended subtask and its score percentage;
+- exact bounds/structural constraints it satisfies;
+- which bug or incorrect approach it targets;
+- whether it reaches the subtask's maximum limit (and if not, why the trap requires a smaller/exceptional case).
+
+Keep inherently small special cases (such as N=1, empty/minimal input, or a logically necessary tiny counterexample) as explicit exceptions, but do not mislabel them as MAX-boundary tests. Ensure each subtask's final/boundary tests actually reach its maximum values and its trap tests do not violate that subtask's constraints.

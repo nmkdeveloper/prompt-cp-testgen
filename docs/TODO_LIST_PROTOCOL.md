@@ -4,7 +4,7 @@ This document defines the standard protocol for AI agent task tracking, state ma
 
 ## 1. Core Principle — Externalized State & Anti-Drift
 
-Complex competitive programming test engineering consists of 15+ interdependent phases (discovery, statement reconstruction, compiler preflight, runner generation, reference verification, brute differential testing, subtask ladder design, candidate generation, wrong-solution killer attacks, benchmarking, test selection, format auditing, dual packaging, and offline package verification).
+Complex competitive programming test engineering consists of 17+ interdependent phases (discovery, statement reconstruction, compiler preflight, runner generation, reference verification, brute differential testing, subtask ladder design, candidate generation, wrong-solution killer attacks, benchmarking, test selection, format auditing, dual packaging, and offline package verification).
 
 To prevent goal drift, lost context, skipped verification phases, or premature completion:
 - The AI agent must maintain a persistent, structured **`todo.md`** file inside the problem's dedicated working directory (`work/<problem-id>/todo.md`).
@@ -40,11 +40,12 @@ When starting a competitive programming test generation task, the AI agent creat
 - [ ] Phase 8: Oracle Differential Verification (Brute vs Reference)
 - [ ] Phase 9: Wrong Solution Analysis & Distributed Killer Attacks
 - [ ] Phase 10: Benchmark & Performance Sensitivity Profiling
-- [ ] Phase 11: Dynamic Optimal Test Selection (Samples First, End-Boundary Tests)
-- [ ] Phase 12: Strict Formatting & Whitespace Audit (Zero trailing spaces, LaTeX `$s\_1$` escaping)
+- [ ] Phase 11: Scoring-Mode-Aware Test Selection (Fixed Test Matrix or Percentage Allocation, Sample Matching)
+- [ ] Phase 12: Strict Formatting & Whitespace Audit (test files, Markdown, standard LaTeX)
 - [ ] Phase 13: Dual Packaging (Polygon Full Package ZIP & Standard Themis ZIP)
-- [ ] Phase 14: Offline Package Verification & Importer Synchronization Check
-- [ ] Phase 15: Final Execution Report Generation (`report.md`)
+- [ ] Phase 14: Offline Package Verification & Archive-Level ZIP Audit
+- [ ] Phase 15: Export Canonical Statement Markdown (after both ZIPs pass verification)
+- [ ] Phase 16: Final Execution Report Generation (`report.md`)
 ```
 
 ## 4. Execution Loop: Plan → Execute → Update
@@ -81,3 +82,18 @@ Before declaring final success:
 - The agent must verify that **every** task in `todo.md` is checked off as `- [x]`.
 - Zero `- [ ]`, zero `- [-]`, and zero unresolved `- [!]` items may remain.
 - If any item is unresolved, the agent must continue execution or, if unrecoverable, record `FAIL` in `report.md`.
+
+
+## Subtask-aware trap tests and MAX-boundary policy
+
+Every trap, adversarial, corner-case, or special test must belong to a specific subtask and satisfy **all constraints of that subtask**, including its maximum input bounds and any structural restrictions. Never place a test that exceeds a subtask's limits into that subtask merely because it targets a bug or weak solution.
+
+When the user requests MAX difficulty, trap tests must also be generated at the maximum permitted scale of their assigned subtask whenever the trap's logic can be preserved at that scale. This prevents weak solutions from passing a trap only because it was placed in an easier or smaller subtask.
+
+For each trap test, record in the test plan/report:
+- intended subtask and its score percentage;
+- exact bounds/structural constraints it satisfies;
+- which bug or incorrect approach it targets;
+- whether it reaches the subtask's maximum limit (and if not, why the trap requires a smaller/exceptional case).
+
+Keep inherently small special cases (such as N=1, empty/minimal input, or a logically necessary tiny counterexample) as explicit exceptions, but do not mislabel them as MAX-boundary tests. Ensure each subtask's final/boundary tests actually reach its maximum values and its trap tests do not violate that subtask's constraints.

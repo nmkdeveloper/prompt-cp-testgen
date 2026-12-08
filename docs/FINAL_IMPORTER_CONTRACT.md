@@ -7,7 +7,7 @@ The authoritative importer is in Fura Online Judge (`references/codeforces_polyg
 
 Unless overridden by the reconstructed problem statement, standard package defaults are:
 - **Memory Limit**: **1 GB RAM** (`<memory-limit>1073741824</memory-limit>` bytes, imported into FuraOJ as 1048576 KB = 1024 MB).
-- **Time Limit**: **1s** (`<time-limit>1000</time-limit>` milliseconds, imported into FuraOJ as 1.0 second).
+- **Time Limit**: Default **1s** only when unspecified (`<time-limit>1000</time-limit>` milliseconds); preserve statement-defined values such as 10s (`10000` ms).
 - **Points**: Equal to points explicitly stated in the problem statement (e.g. 100, 70, 10). If not specified in the statement, default to **1đ** (1 point: unbatched non-partial imports assign `last_case.points = 1`, giving 1đ total for the problem).
 
 ## Immutable I/O
@@ -32,21 +32,21 @@ For tutorials, keep both languages whenever tutorials are supported.
 - All files must be encoded in **UTF-8 without BOM**.
 - All text must be normalized to **Unicode NFC (Form C)** to ensure diacritics are precomposed and render correctly.
 - Preserve all Vietnamese letters and diacritics (`đ, Đ, ư, ơ, ê, ô, ă, â` and all accented vowels); sanitization against disallowed punctuation must never strip or alter Vietnamese letters.
-- **LaTeX Subscript Escaping**: Do NOT use raw `$s_1$` or `$a_i$`; math subscripts MUST escape underscores with backslash: `$s\_1$`, `$a\_i$`, `$dp\_{i, j}$` to prevent Markdown parsers from interpreting raw underscores as italic emphasis.
+- **Standard LaTeX math**: Write subscripts normally (`$s_1$`, `$a_i$`, `$dp_{i,j}$`). Do not escape `_` when it denotes a subscript. Use a single `\_` only when a literal underscore character must be rendered.
 
 ## Strict I/O Formatting & Whitespace Hygiene
 
 - All test inputs and outputs (`.inp`, `.out`, `tests/01`..`tests/NN`, `tests/01.a`..`tests/NN.a`) must adhere strictly to statement specifications.
 - Absolutely ZERO trailing spaces or tabs on any line.
 - Absolutely ZERO redundant newlines (no consecutive empty lines `\n\n`, exactly one trailing newline at EOF).
-- Total test count must always be a multiple of 10 (e.g., 10, 20, 30, 40, 50, 60, 70, 80, 90, 100... except for specialized problem types).
+- Test count follows `TEST_LEVEL_FIXED` exact counts/matrices when present; otherwise use score-percentage allocation (1% = 1 testcase on a 100-test baseline; 10% = 10, 20% = 20). Do not independently force multiples of 10.
 - Statistically audit output distributions across non-sample tests: if outputs cluster on identical values or fail to exhibit spectrum diversity (risking trivial O(1) guess solutions, except for structural formats like boolean YES/NO), modify generator code and regenerate candidate tests from scratch until diversity is achieved.
 
 ## Importer compatibility
 
 The offline verifier must model the Fura Online Judge importer (`judge/utils/codeforces_polygon.py`), including:
 - `problem.xml`;
-- `time-limit` (default 1000 ms = 1s);
+- `time-limit` (statement-defined in milliseconds; default 1000 ms = 1s only when unspecified);
 - `memory-limit` (default 1073741824 bytes = 1 GB);
 - `points` (default 1đ);
 - `testset` `tests`;

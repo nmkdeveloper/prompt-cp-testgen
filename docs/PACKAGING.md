@@ -1,18 +1,25 @@
-# Packaging Policy (Dual Packaging: Polygon & Themis)
+# Packaging Policy (Polygon, Themis & Standalone Statement)
 
-## Dual packaging requirement
+## Required final outputs
 
-Every successful problem run generates two distinct distribution archives directly inside `outputs/<problem-id>/`:
+Every successful problem run generates three final deliverables directly inside `outputs/<problem-id>/`:
+
 1. **Polygon Full Package ZIP**: `outputs/<problem-id>/<problem-id>-polygon.zip` (for FuraOJ / Polygon).
 2. **Standard Themis Package ZIP**: `outputs/<problem-id>/<problem-id>-themis.zip` (for Themis grading software).
+3. **Canonical problem statement Markdown**: `outputs/<problem-id>/<problem-id>-statement.md` (Vietnamese by default, unless the user explicitly requests another language).
+
+The standalone Markdown file is generated **after** both ZIPs have been built, reopened and passed archive-level verification. Follow `docs/STATEMENT_MARKDOWN.md` and use `work/<problem-id>/problem.md` as the canonical semantic source.
 
 ## Output directory and export sequence
 
 - Keep all problem-specific source code, executables, candidate tests, logs, reports, and package staging trees under `work/<problem-id>/`.
-- Create `outputs/<problem-id>/` only for final distributable artifacts (and a concise delivery manifest if useful).
+- Create `outputs/<problem-id>/` only for the three final deliverables and an optional concise delivery manifest.
 - Do not place final ZIPs in the repository root or leave the canonical deliverables only in `work/`.
-- Build both staging trees under `work/<problem-id>/`, run the offline verifier against the staged package contents, create the ZIPs in `outputs/<problem-id>/`, then run the archive-level verifier against those exact output ZIPs.
-- Mark the run successful only after both output ZIPs pass verification. Record their exact paths, sizes, and SHA-256 hashes in `work/<problem-id>/report.md`. If either package fails, do not publish a successful final ZIP; record `FAIL` and the reason.
+- Build both staging trees under `work/<problem-id>/` and run the offline verifier against the staged package contents.
+- Create `outputs/<problem-id>/<problem-id>-polygon.zip` and `outputs/<problem-id>/<problem-id>-themis.zip`; reopen and verify those exact archives.
+- Only after **both** ZIPs pass archive-level verification, generate `outputs/<problem-id>/<problem-id>-statement.md` from the canonical statement. The statement Markdown must not be used as a substitute for either package's own statement artifacts.
+- Verify the exported Markdown against the original source, canonical `problem.md`, Polygon statement content and immutable samples. Check section completeness, sample pairing, UTF-8 without BOM, Unicode NFC, standard LaTeX, and image-resource paths.
+- Record all three exact paths, sizes and SHA-256 hashes in `work/<problem-id>/report.md`. If either ZIP fails, do not publish the Markdown as a successful final deliverable; record `FAIL` and the reason.
 
 ## Clean build
 
@@ -37,6 +44,7 @@ Exclude:
 ## Themis package structure
 
 The companion Themis archive layout:
+
 ```text
 <problemname>/
   TEST01/
@@ -53,13 +61,14 @@ The companion Themis archive layout:
 
 - `<problemname>`: the problem code / short name (e.g. `SUM`, `socdist`, `solve`).
 - `TEST[ID]`: directory name formatted as `TEST01`, `TEST02`, ... `TESTNN` (%02d pattern, or %03d if tests >= 100).
-- `<problemname>.<ext_inp>` & `<problemname>.<ext_out>`: exact filenames and extensions as mandated by the problem statement (preserving exact case, e.g. `sum.inp`/`sum.out` or `SUM.INP`/`SUM.OUT`). If standard I/O (stdin/stdout) was specified in the problem statement, in Themis it standardizes to `<problemname>.INP` and `<problemname>.OUT` (or `.inp`/`.out` matching problem code case).
-- Test contents in `<problemname>.<ext_inp>` and `<problemname>.<ext_out>` correspond byte-for-byte to the verified Polygon tests `01`..`NN` and answers `01.a`..`NN.a`.
-- Strict I/O whitespace formatting rules apply equally: zero trailing spaces/tabs, zero redundant blank lines, and exactly one terminating newline (`\n`) at EOF.
+- `<problemname>.<ext_inp>` & `<problemname>.<ext_out>`: exact filenames and extensions as mandated by the problem statement (preserving exact case, e.g. `sum.inp`/`sum.out` or `SUM.INP`/`SUM.OUT`). If standard I/O is specified, use the package profile's corresponding `<problemname>.INP` / `<problemname>.OUT` convention without changing the original statement or executable I/O semantics.
+- Test contents correspond byte-for-byte to verified Polygon tests and answers.
+- Strict I/O whitespace formatting rules apply equally: zero trailing spaces/tabs, zero redundant blank lines, and exactly one terminating newline (`
+`) at EOF.
 
 ## Samples
 
-Keep statement samples first and preserve their source content exactly. Generated tests follow them.
+Keep statement samples and explanations exactly as supplied. For ordinary suites, package samples first and then generated tests. For `TEST_LEVEL_FIXED`, do not add a statement sample as an extra scored test unless it matches a fixed scored slot; preserve sample metadata separately when required by the importer.
 
 ## Artifact immutability
 
@@ -71,14 +80,15 @@ The agent may create `protected_runner.cpp`, generators, validators, brute/refer
 
 ## Final checks
 
-- Both Polygon and Themis ZIPs open successfully.
+- Both Polygon and Themis ZIPs open successfully and pass offline archive verification.
 - Required package paths exist in both packages.
-- Dynamic optimal number of final tests (covering all subtasks and test types) on successful problems.
-- Sample tests are first.
-- Themis layout `<problemname>/TEST[ID]/<problemname>.<ext>` verified with byte-for-byte fidelity against Polygon tests.
+- Final test count follows the active scoring mode: exact count/matrix for `TEST_LEVEL_FIXED`, otherwise subtask percentage allocation.
+- Sample tests are first only for ordinary suites; fixed-matrix suites include only samples that match official slots.
+- Themis layout and byte-for-byte fidelity against Polygon tests are verified.
 - No accidental internal files are present in either ZIP.
 - Test files and answers correspond one-to-one with zero whitespace violations.
-
+- The standalone statement Markdown is generated only after both ZIPs pass; it matches the canonical statement and includes all applicable statement sections, examples, explanations and image assets.
+- All three final deliverables have recorded paths, sizes and SHA-256 hashes.
 
 ## Golden template mode
 
@@ -92,3 +102,18 @@ The default statement language set is:
 The final package should preserve the sample package's useful artifact categories (including C++/scripts/testlib resources) when the target problem actually uses them.
 
 Do not copy the sample problem's content. Copy only its structural conventions.
+
+
+## Subtask-aware trap tests and MAX-boundary policy
+
+Every trap, adversarial, corner-case, or special test must belong to a specific subtask and satisfy **all constraints of that subtask**, including its maximum input bounds and any structural restrictions. Never place a test that exceeds a subtask's limits into that subtask merely because it targets a bug or weak solution.
+
+When the user requests MAX difficulty, trap tests must also be generated at the maximum permitted scale of their assigned subtask whenever the trap's logic can be preserved at that scale. This prevents weak solutions from passing a trap only because it was placed in an easier or smaller subtask.
+
+For each trap test, record in the test plan/report:
+- intended subtask and its score percentage;
+- exact bounds/structural constraints it satisfies;
+- which bug or incorrect approach it targets;
+- whether it reaches the subtask's maximum limit (and if not, why the trap requires a smaller/exceptional case).
+
+Keep inherently small special cases (such as N=1, empty/minimal input, or a logically necessary tiny counterexample) as explicit exceptions, but do not mislabel them as MAX-boundary tests. Ensure each subtask's final/boundary tests actually reach its maximum values and its trap tests do not violate that subtask's constraints.

@@ -46,7 +46,7 @@ In Fura Online Judge (`judge/models/problem.py`), problem name, description, tra
 - **Math Formatting**:
   - Pandoc filter converts inline math to `$ ... $` and display math to `$$ ... $$`.
   - Escaped dollars: Currency or literal `$` in text must be escaped as `\$`.
-  - **Subscript Underscore Escaping (`$s\_1$` mandatory)**: All math subscripts MUST escape underscores with backslash (`$s\_1$`, `$a\_i$`, `$dp\_{i, j}$` instead of raw `$s_1$`, `$a_i$`). FuraOJ's DMOJ Markdown parser intercepts raw underscores inside math as italic markup (`_..._`), corrupting the LaTeX expression before KaTeX/MathJax rendering.
+  - **Standard LaTeX math**: Use ordinary subscript syntax (`$s_1$`, `$a_i$`, `$dp_{i,j}$`). Do not escape `_` when it is a subscript delimiter. A literal underscore character may be written with one `\_`; never add redundant escape layers.
   - LaTeX macros supported by FuraOJ's Lua filter: `\bf`, `\it`, `\tt`, `\t`, `\text`, `\textbf`, `\textit`.
 - **Image Assets**:
   - Markdown `![image](<path>)` and `<img src="<path>">` are extracted and re-uploaded via Django storage. If the file `<path>` is missing from the ZIP, extraction fails and image rendering breaks.
@@ -62,7 +62,7 @@ All test files (`.inp`, `.out`, `tests/01`..`tests/NN`, `tests/01.a`..`tests/NN.
 - Absolutely ZERO trailing whitespace (no trailing spaces ` ` or tabs `\t` on any line).
 - Absolutely ZERO redundant newlines (no empty lines `\n\n`, exactly one trailing newline `\n` at EOF).
 - Token outputs must not include trailing spaces before newline (e.g. `cout << a[i] << (i + 1 == n ? '\n' : ' ');`).
-- **Test Count Multiple of 10**: Total number of final testcases is always a multiple of 10 (e.g. 10, 20, 30, 40, 50, 60, 70, 80, 90, 100... except for specialized problem types).
+- **Test Count Policy**: Detect `TEST_LEVEL_FIXED` first. Exact test-level count/matrix and per-test scoring override percentage/subtask allocation. Only ordinary subtask-scored problems use the 100-test baseline (1% = 1 testcase); samples are not extra scored tests under a fixed matrix.
 - **Output Distribution Statistics & Regeneration**: Statistically audit output distributions across non-sample tests. If outputs cluster excessively on identical values (excluding problem-specific structural formats like boolean YES/NO), modify generator code and regenerate candidate tests from scratch until diversity is achieved across the spectrum.
 
 ## Upload Conflict & Page Crash Prevention
@@ -91,3 +91,18 @@ The target package must provide tutorials for both default languages (`vietnames
 - If Vietnamese (`vi`) is present, it is saved into the primary `Solution(content=...)`, while other languages (such as English `en`) are saved as `SolutionTranslation(solution=..., language='en', content=...)`. If `vi` is absent, the primary tutorial is English (`en`) and other languages are added as translations.
 - When `<solution tag="main">` is present, its source code is formatted in a markdown spoiler block (`<blockquote class="spoiler">\n```<lang>\n...\n```\n</blockquote>`) and appended to the main tutorial as well as all tutorial translations.
 - Keep both languages represented and synchronized in package artifacts (`statements/`, `statement-sections/`, and `problem.xml`).
+
+
+## Subtask-aware trap tests and MAX-boundary policy
+
+Every trap, adversarial, corner-case, or special test must belong to a specific subtask and satisfy **all constraints of that subtask**, including its maximum input bounds and any structural restrictions. Never place a test that exceeds a subtask's limits into that subtask merely because it targets a bug or weak solution.
+
+When the user requests MAX difficulty, trap tests must also be generated at the maximum permitted scale of their assigned subtask whenever the trap's logic can be preserved at that scale. This prevents weak solutions from passing a trap only because it was placed in an easier or smaller subtask.
+
+For each trap test, record in the test plan/report:
+- intended subtask and its score percentage;
+- exact bounds/structural constraints it satisfies;
+- which bug or incorrect approach it targets;
+- whether it reaches the subtask's maximum limit (and if not, why the trap requires a smaller/exceptional case).
+
+Keep inherently small special cases (such as N=1, empty/minimal input, or a logically necessary tiny counterexample) as explicit exceptions, but do not mislabel them as MAX-boundary tests. Ensure each subtask's final/boundary tests actually reach its maximum values and its trap tests do not violate that subtask's constraints.

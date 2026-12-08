@@ -112,10 +112,183 @@
         "themis_sha256": {
           "type": "string",
           "pattern": "^[a-fA-F0-9]{64}$"
+        },
+        "statement_markdown": {
+          "type": "string"
+        },
+        "statement_sha256": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        },
+        "statement_size_bytes": {
+          "type": "integer",
+          "minimum": 0
         }
       },
+      "additionalProperties": true
+    },
+    "scoring_mode": {
+      "enum": [
+        "TEST_LEVEL_FIXED",
+        "SUBTASK_PERCENTAGE",
+        "DEFAULT"
+      ]
+    },
+    "official_test_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "per_test_time_limit_seconds": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "per_test_max_points": {
+      "type": "number",
+      "minimum": 0
+    },
+    "total_max_points": {
+      "type": "number",
+      "minimum": 0
+    },
+    "test_level_scoring_audit": {
+      "type": "object",
+      "properties": {
+        "official_test_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "generated_test_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "per_test_time_limit_seconds": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "per_test_max_points": {
+          "type": "number",
+          "minimum": 0
+        },
+        "total_max_points": {
+          "type": "number",
+          "minimum": 0
+        },
+        "matrix": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "test_id": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "parameters": {
+                "type": "object"
+              },
+              "rgk_reference": {},
+              "sample_match": {
+                "type": "boolean"
+              },
+              "sample_match_reason": {
+                "type": "string"
+              },
+              "reference_verified": {
+                "type": "boolean"
+              },
+              "rts_reference": {},
+              "awarded_percentage": {
+                "type": "number"
+              },
+              "awarded_points": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "test_id",
+              "parameters"
+            ]
+          }
+        },
+        "score_formula": {
+          "type": "string"
+        },
+        "branch_checks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "branch": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "PASS",
+                  "FAIL",
+                  "UNRESOLVED"
+                ]
+              },
+              "evidence": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "branch",
+              "status"
+            ]
+          }
+        },
+        "excluded_samples": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "sample_id": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "sample_id",
+              "reason"
+            ]
+          }
+        },
+        "count_matches": {
+          "type": "boolean"
+        },
+        "status": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "UNRESOLVED"
+          ]
+        }
+      },
+      "required": [
+        "official_test_count",
+        "generated_test_count",
+        "count_matches",
+        "status"
+      ],
       "additionalProperties": true
     }
   },
   "additionalProperties": true
 }
+
+
+## Subtask-aware trap tests and MAX-boundary policy
+
+Every trap, adversarial, corner-case, or special test must belong to a specific subtask and satisfy **all constraints of that subtask**, including its maximum input bounds and any structural restrictions. Never place a test that exceeds a subtask's limits into that subtask merely because it targets a bug or weak solution.
+
+When the user requests MAX difficulty, trap tests must also be generated at the maximum permitted scale of their assigned subtask whenever the trap's logic can be preserved at that scale. This prevents weak solutions from passing a trap only because it was placed in an easier or smaller subtask.
+
+For each trap test, record in the test plan/report:
+- intended subtask and its score percentage;
+- exact bounds/structural constraints it satisfies;
+- which bug or incorrect approach it targets;
+- whether it reaches the subtask's maximum limit (and if not, why the trap requires a smaller/exceptional case).
+
+Keep inherently small special cases (such as N=1, empty/minimal input, or a logically necessary tiny counterexample) as explicit exceptions, but do not mislabel them as MAX-boundary tests. Ensure each subtask's final/boundary tests actually reach its maximum values and its trap tests do not violate that subtask's constraints.

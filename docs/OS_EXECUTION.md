@@ -6,8 +6,9 @@ Every untrusted executable used in the OJ test-engineering workflow must be laun
 
 - 1024 MiB memory limit
 - **Differentiated hard time limits**:
-  - **Solutions and Mutants**: Strict **1000 ms** limit (1 second wall/CPU time) matching FuraOJ/Polygon judge constraints.
-  - **Generators and Tooling Code**: Enforced calibrated hard time limit determined empirically from host capabilities (by running a host micro-benchmark measuring FLOPS/compute throughput).
+  - **Contestant/reference/mutant runs**: Use the problem statement's per-test limit (for example, 10 seconds when specified); fall back to 1000 ms only when the statement does not specify a limit. Package `problem.xml` must carry the statement-defined value in milliseconds.
+  - **Internal protected helpers** (generators, validators, orchestration and verification tools): 1024 MiB RAM and strict 1000 ms wall/CPU limit where reliable.
+  - **Generator heavy-work allowance**: Calibrated only where required by the host policy; it must not weaken process-tree termination or memory bounds.
 - Active runaway auto-break watchdog to interrupt infinite loops (`while(true)`), infinite recursion, and hanging tasks past their hard time limit.
 - Process-tree cleanup and forceful termination of all tasks on limit violation or runaway break.
 
@@ -44,7 +45,7 @@ Use FreeBSD/POSIX process controls and available resource-accounting facilities.
 
 ### Other operating systems
 
-Implement an appropriate native backend when reliable enforcement is possible. Do not silently fall back to unrestricted execution. If reliable 1 GiB/1 second enforcement cannot be established after reasonable recovery, mark the problem FAIL.
+Implement an appropriate native backend when reliable enforcement is possible. Do not silently fall back to unrestricted execution. If reliable 1 GiB/1-second enforcement for internal helpers, or reliable statement-defined time enforcement for contestant/reference/mutant runs, cannot be established after reasonable recovery, mark the problem FAIL.
 
 ## Runner behavior
 

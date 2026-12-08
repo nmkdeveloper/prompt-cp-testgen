@@ -1,9 +1,29 @@
+## Scoring-Model Selection (REQUIRED)
+
+Before allocating tests, detect `TEST_LEVEL_FIXED` using [`TEST_LEVEL_SCORING.md`](TEST_LEVEL_SCORING.md). A fixed scored-test count, explicit per-test matrix, per-test time/points or per-test scoring formula overrides every percentage/subtask allocation rule. In that mode create exactly the specified number of scored tests; do not append samples, special cases, killers or MAX tests beyond the fixed count. Samples remain intact in the statement and enter the scored sequence only when they match an explicit scored slot.
+
+If no fixed test-level contract exists, apply the percentage policy below.
+
+## Percentage-Based Test Count (FALLBACK)
+
+The final testcase count is determined by the problem's scoring percentages, not by a free-form "optimal count" or a multiple-of-10 rule.
+
+- For a 100%-score problem, use a baseline of exactly 100 final testcases: 1 percentage point = 1 testcase.
+- Assign each scored subtask a testcase budget equal to its score percentage: a 10% subtask receives 10 tests, a 20% subtask receives 20 tests, and so on. The sum of subtask budgets must equal 100 when the statement's percentages sum to 100.
+- If the statement uses a total score other than 100, normalize proportionally: `tests_for_subtask = round(total_test_budget * subtask_percentage / total_percentage)`, with a default total budget of 100; adjust rounding deterministically so the sum matches the total budget.
+- For ordinary percentage/subtask-scored problems, preserve every official sample first and byte-for-byte; count it toward an applicable budget when reliably assigned.
+- For `TEST_LEVEL_FIXED`, follow `docs/TEST_LEVEL_SCORING.md`: samples remain unchanged in statement artifacts but are not extra scored tests; include only if they match one of the official scored slots.
+- Within each subtask's budget, mix relevant special/edge cases, small/brute-verified cases, adversarial killers, and max-limit tests. In `MAX` mode, principal stress tests must reach that subtask's effective maximum limits; do not use gradual escalation as a substitute.
+- A testcase may be credited to one subtask group for counting/reporting even if it also passes later subtasks. Use the intended subtask grouping and Polygon scoring/batching consistently.
+- Do not force test counts to multiples of 10 independently of scoring percentages. Non-100 totals, missing/ambiguous subtask percentages, or indivisible rounding must be resolved proportionally and documented.
+- Report each subtask's percentage, target test count, actual test count, sample tests included, special-case families, and max-boundary tests. Verify the sum and explain any deviation.
+
 # Test Design Policy
 
 ## Dynamic optimal final size
 
-The final test count is dynamically calculated to be reasonable and optimal for the specific problem (no rigid 100-test requirement). The total number of final tests selected must always be a multiple of 10 (e.g. 10, 20, 30, 40, 50, 60, 70, 80, 90, 100... except for specialized problem types). Candidate generation is not capped. The final selected test suite MUST completely cover all subtasks as well as all essential test types:
-1. Samples first (byte-for-byte unchanged).
+The final test count is allocated by scoring percentage: on a 100-test baseline, each 1% earns 1 testcase (10% = 10 tests). Allocate final testcase counts by scoring percentage: 1 percentage point = 1 test for a 100-point/100% problem (10% = 10 tests, 20% = 20 tests, totaling 100). Do not independently force multiples of 10. Candidate generation is not capped. The final selected test suite MUST completely cover all subtasks as well as all essential test types:
+1. Samples first for ordinary percentage/subtask suites (byte-for-byte unchanged); fixed-matrix suites follow the explicit sample-slot matching rule.
 2. Minimal/boundary tests.
 3. Brute-verified small cases.
 4. Structural and mathematical edge cases.
@@ -13,7 +33,7 @@ The final test count is dynamically calculated to be reasonable and optimal for 
 
 ## Sample reservation
 
-All original samples go first and remain byte-for-byte unchanged where the target format permits preserving them exactly.
+All original samples remain byte-for-byte unchanged in statement artifacts. For ordinary suites they are first in the scored suite; for `TEST_LEVEL_FIXED` they are included only when one exactly matches a scored slot.
 
 ## Subtasks
 
@@ -75,4 +95,19 @@ Correctness is a hard constraint, not a score bonus.
 
 ## Requested difficulty mode
 
-Follow [`docs/DIFFICULTY_MODES.md`](DIFFICULTY_MODES.md) as the authoritative policy. `AUTO` is the default. When the user explicitly requests maximum difficulty/maximum limits, switch to `MAX`: skip a smooth size ramp, generate the principal stress cases at each subtask's own effective maximum limits, and retain a separately audited family of applicable special/edge cases. Keep samples first and end every subtask with maximum-boundary tests.
+Follow [`docs/DIFFICULTY_MODES.md`](DIFFICULTY_MODES.md) as the authoritative policy. `AUTO` is the default. When the user explicitly requests maximum difficulty/maximum limits, switch to `MAX`: skip a smooth size ramp, generate the principal stress cases at each subtask's own effective maximum limits, and retain a separately audited family of applicable special/edge cases. For ordinary subtask suites, keep samples first and end every subtask with maximum-boundary tests. In `TEST_LEVEL_FIXED`, MAX may not alter the fixed count or matrix; maximize within existing slots only.
+
+
+## Subtask-aware trap tests and MAX-boundary policy
+
+Every trap, adversarial, corner-case, or special test must belong to a specific subtask and satisfy **all constraints of that subtask**, including its maximum input bounds and any structural restrictions. Never place a test that exceeds a subtask's limits into that subtask merely because it targets a bug or weak solution.
+
+When the user requests MAX difficulty, trap tests must also be generated at the maximum permitted scale of their assigned subtask whenever the trap's logic can be preserved at that scale. This prevents weak solutions from passing a trap only because it was placed in an easier or smaller subtask.
+
+For each trap test, record in the test plan/report:
+- intended subtask and its score percentage;
+- exact bounds/structural constraints it satisfies;
+- which bug or incorrect approach it targets;
+- whether it reaches the subtask's maximum limit (and if not, why the trap requires a smaller/exceptional case).
+
+Keep inherently small special cases (such as N=1, empty/minimal input, or a logically necessary tiny counterexample) as explicit exceptions, but do not mislabel them as MAX-boundary tests. Ensure each subtask's final/boundary tests actually reach its maximum values and its trap tests do not violate that subtask's constraints.
