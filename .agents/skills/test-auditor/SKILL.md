@@ -5,14 +5,16 @@ description: Performs the final correctness, integrity, coverage, answer-diversi
 # Test Auditor
 
 Verify:
-- dynamic optimal final test count on success: total test count must always be a multiple of 10 (e.g. 10, 20, 30, 40, 50, 60, 70, 80, 90, 100... except for specialized problem types); suite completely covers all subtasks and essential test types
-- samples first and unchanged
+- Use MAX by default; AUTO is explicit opt-in only. Follow `docs/DIFFICULTY_MODES.md` and `docs/MAX_QUALITY_GATE.md` from the repository root.
+- Follow the scoring policy in `docs/TEST_LEVEL_SCORING.md`: exact official scored count/order/matrix and matching sample slots in TEST_LEVEL_FIXED; otherwise percentage allocation (1% = 1 test on a 100-test baseline), samples first. Do not independently force multiples of 10.
+- samples unchanged; scored sample placement obeys active scoring mode
 - all tests pass validator
 - reference passes all tests
 - brute/reference agree wherever applicable
 - subtask boundary tests exist where feasible
-- meaningful wrong solutions are tested and addressed
-- answer distribution and output statistics: statistical frequency of non-sample outputs demonstrates broad spectrum diversity (some small, some large, anti-O(1) protection); if outputs overly cluster on identical values (excluding samples and YES/NO tasks), generator must be modified and candidate tests regenerated from scratch
+- In MAX, require 100% executed final non-sample suite kill coverage of registered meaningful wrong targets, including supplied code, generated mutants, constant and cheap-heuristic baselines, plus a final MAX-scale killer for every MAX-exposable defect. Use actual checker/scorer and problem limits; partial-scoring targets must lose full score. Report the complete verdict matrix, killed/total, survivors and MAX-only coverage. A compile error, skipped run or infrastructure failure is not a kill. Any unresolved survivor blocks PASS. Enforce `docs/MAX_QUALITY_GATE.md`.
+- Audit each final generated non-sample output by logical answer count, histogram, distinct count, dominant share, numeric spread or YES/NO counts, plus suite/subtask totals. Reject all-YES/all-NO multi-answer files when both outcomes can legally coexist; for t >= 10 require 10%-90% of each when attainable. Audit t=1 across files. Record evidenced mandatory special/domain exceptions only, never blanket boolean exemptions. Fix generator source and regenerate; never edit answers. Enforce `docs/MAX_QUALITY_GATE.md`.
+- Independently recompute per-file statistics from packaged output bytes and verify final verdict evidence against the selected file hashes.
 - problem score equals statement points or 1đ default
 - benchmark requirements completed where applicable
 - generated artifacts were not manually edited

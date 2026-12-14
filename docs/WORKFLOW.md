@@ -45,7 +45,9 @@ For brute-eligible candidates: validator → brute → verified reference → co
 
 ## Phase 9 — Wrong-Solution Attack
 
-Run provided wrong solutions and meaningful mutants serially. Generate targeted counterexamples for survivors.
+Use `MAX` by default; use `AUTO` only on an explicit user request for AUTO/mixed-size generation.
+
+Run provided wrong solutions and generate/run meaningful problem-specific mutants serially. In MAX mode, require an executed final non-sample suite kill rate of 100% for all registered meaningful supplied/generated wrong targets (including constant/cheap-heuristic baselines), plus a MAX-scale killer for each MAX-exposable defect. Every survivor or missing result blocks PASS. Use actual checker verdicts and official scoring; prefer universal killers, otherwise a distributed hitting set. Enforce `docs/MAX_QUALITY_GATE.md`.
 
 ## Phase 10 — Benchmark
 
@@ -54,7 +56,7 @@ Run contestant/reference/mutant benchmarks serially under the problem statement'
 ## Phase 11 — Final Selection & Output Statistics
 
 Select tests by scoring-policy precedence. If `TEST_LEVEL_FIXED` exists, create exactly the stated number of scored tests, preserve explicit row order/parameters, apply per-test points/time/formula, and never add samples or special/MAX cases outside fixed slots. Otherwise allocate by subtask percentage (1% = 1 test on a 100-test baseline), keep samples first and cover essential families inside each budget. See `docs/TEST_LEVEL_SCORING.md`.
-Perform statistical audit of output distributions across non-sample tests. If too many outputs are identical or fail to exhibit spectrum diversity (risking trivial O(1) guess solutions, excluding structural formats like boolean YES/NO), modify generator source code (`generator.cpp`) and regenerate tests from scratch until diversity is achieved.
+Audit every generated non-sample output file by logical answer: expected/observed count, histogram, distinct values, dominant share, numeric spread or YES/NO counts. If t >= 2 independent YES/NO answers can legally coexist, reject all-YES/all-NO files and regenerate from generator source; for t >= 10 require each outcome to be 10%-90% when attainable. For t=1 audit across files. No blanket boolean exception; preserve samples and evidenced mandatory special/domain exceptions. Enforce `docs/MAX_QUALITY_GATE.md` for anti-O(1) baselines and regeneration. Re-run the final verdict matrix after each regeneration; do not advance with an unresolved MAX gate.
 
 ## Phase 12 — Strict Formatting & Whitespace Audit
 
@@ -114,7 +116,7 @@ Any mismatch triggers repair-and-regenerate, never manual testcase/output editin
 
 Every trap, adversarial, corner-case, or special test must belong to a specific subtask and satisfy **all constraints of that subtask**, including its maximum input bounds and any structural restrictions. Never place a test that exceeds a subtask's limits into that subtask merely because it targets a bug or weak solution.
 
-When the user requests MAX difficulty, trap tests must also be generated at the maximum permitted scale of their assigned subtask whenever the trap's logic can be preserved at that scale. This prevents weak solutions from passing a trap only because it was placed in an easier or smaller subtask.
+In `MAX` mode (the default), trap tests must also be generated at the maximum permitted scale of their assigned subtask whenever the trap's logic can be preserved at that scale. This prevents weak solutions from passing a trap only because it was placed in an easier or smaller subtask.
 
 For each trap test, record in the test plan/report:
 - intended subtask and its score percentage;

@@ -1,16 +1,16 @@
 # Test Generation Difficulty Modes
 
-The agent must detect and honor the user's requested test difficulty mode. Do not silently assume `MAX` when the user has not requested it.
+Use `MAX` by default; use `AUTO` only on an explicit user request for AUTO/mixed-size generation. Read and enforce [MAX quality gate](MAX_QUALITY_GATE.md).
 
 ## Modes
 
-### `AUTO` — default
+### `AUTO` — explicit opt-in
 
 Use a deliberate mix of test sizes and structures. Build a useful progression only when it improves subtask separation, coverage, or diagnosis. Do not increase numeric limits mechanically or uniformly; choose cases based on the actual constraints, intended algorithm, known failure modes, and special properties.
 
-### `MAX` — explicit maximum-difficulty request
+### `MAX` — default
 
-Activate this mode when the user explicitly asks for maximum difficulty, maximum constraints, largest tests, or equivalent wording. In this mode:
+Activate this mode for every generation run unless the user explicitly requests AUTO/mixed-size generation. In this mode:
 
 1. **No smooth size ramp.** Do not spend the main test budget on a gradual sequence of increasingly large values. For each subtask, drive the principal stress tests directly to that subtask's maximum valid limits.
 2. **Respect the subtask's own domain.** Compute each parameter's effective maximum from the intersection of global constraints and that subtask's restrictions. Do not use the full-problem maximum for a smaller subtask if it violates that subtask.
@@ -23,16 +23,24 @@ Activate this mode when the user explicitly asks for maximum difficulty, maximum
 
 If a stated maximum cannot be reached safely or simultaneously, record the exact limiting constraint and the best valid maximum achieved in the report. Never silently reduce limits just to make generation easier.
 
+## Mandatory MAX quality gate
+
+In MAX mode, require an executed final non-sample suite kill rate of 100% for all registered meaningful supplied/generated wrong targets (including constant/cheap-heuristic baselines), plus a MAX-scale killer for each MAX-exposable defect. Every survivor or missing result blocks PASS. Use actual checker verdicts and official scoring; prefer universal killers, otherwise a distributed hitting set. Enforce `MAX_QUALITY_GATE.md`.
+
+Audit every generated non-sample output file by logical answer: expected/observed count, histogram, distinct values, dominant share, numeric spread or YES/NO counts. If t >= 2 independent YES/NO answers can legally coexist, reject all-YES/all-NO files and regenerate from generator source; for t >= 10 require each outcome to be 10%-90% when attainable. For t=1 audit across files. No blanket boolean exception; preserve samples and evidenced mandatory special/domain exceptions. Enforce `MAX_QUALITY_GATE.md` for anti-O(1) baselines and regeneration.
+
+The scoring contract (including fixed slots and immutable samples) takes precedence. See [MAX quality gate](MAX_QUALITY_GATE.md).
+
 ## Reporting
 
-Record `difficulty_mode: AUTO|MAX` in the problem report and task metadata. For each subtask, report its effective maximum limits, which tests reach them, which limit combinations were incompatible, and which special-case families were included. A requested `MAX` run is not complete unless every subtask has explicit max-limit evidence and a special-case coverage audit.
+Record `difficulty_mode: AUTO|MAX` in the problem report and task metadata. For each subtask, report its effective maximum limits, which tests reach them, which limit combinations were incompatible, and which special-case families were included. A `MAX` run is not complete unless every subtask has explicit max-limit evidence and a special-case coverage audit.
 
 
 ## Subtask-aware trap tests and MAX-boundary policy
 
 Every trap, adversarial, corner-case, or special test must belong to a specific subtask and satisfy **all constraints of that subtask**, including its maximum input bounds and any structural restrictions. Never place a test that exceeds a subtask's limits into that subtask merely because it targets a bug or weak solution.
 
-When the user requests MAX difficulty, trap tests must also be generated at the maximum permitted scale of their assigned subtask whenever the trap's logic can be preserved at that scale. This prevents weak solutions from passing a trap only because it was placed in an easier or smaller subtask.
+In `MAX` mode (the default), trap tests must also be generated at the maximum permitted scale of their assigned subtask whenever the trap's logic can be preserved at that scale. This prevents weak solutions from passing a trap only because it was placed in an easier or smaller subtask.
 
 For each trap test, record in the test plan/report:
 - intended subtask and its score percentage;

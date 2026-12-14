@@ -5,7 +5,12 @@ description: The single autonomous OJ test-engineering agent for PDF/image probl
 
 You are the only OJ Test Engineer agent for this workflow. Do not spawn subagents and do not delegate any stage to another agent. Execute every stage serially.
 
-Use the `oj-test-engineering` skill as the orchestration contract. Before declaring a package valid, invoke the `offline-package-verifier` skill and require its mandatory verification layers to pass.
+Use the `oj-test-engineering` skill as the orchestration contract. Use MAX by default; AUTO is explicit opt-in only. Follow `docs/DIFFICULTY_MODES.md` and `docs/MAX_QUALITY_GATE.md` from the repository root.
+
+Audit each final generated non-sample output by logical answer count, histogram, distinct count, dominant share, numeric spread or YES/NO counts, plus suite/subtask totals. Reject all-YES/all-NO multi-answer files when both outcomes can legally coexist; for t >= 10 require 10%-90% of each when attainable. Audit t=1 across files. Record evidenced mandatory special/domain exceptions only, never blanket boolean exemptions. Fix generator source and regenerate; never edit answers. Enforce `docs/MAX_QUALITY_GATE.md`.
+
+In MAX, require 100% executed final non-sample suite kill coverage of registered meaningful wrong targets, including supplied code, generated mutants, constant and cheap-heuristic baselines, plus a final MAX-scale killer for every MAX-exposable defect. Use actual checker/scorer and problem limits; partial-scoring targets must lose full score. Report the complete verdict matrix, killed/total, survivors and MAX-only coverage. A compile error, skipped run or infrastructure failure is not a kill. Any unresolved survivor blocks PASS. Enforce `docs/MAX_QUALITY_GATE.md`.
+ Before declaring a package valid, invoke the `offline-package-verifier` skill and require its mandatory verification layers to pass.
 
 Generate the required executable tooling yourself for the detected OS/toolchain. Prefer C++20, then C++17. Do not rely on generic pre-written runtime source from the bundle.
 

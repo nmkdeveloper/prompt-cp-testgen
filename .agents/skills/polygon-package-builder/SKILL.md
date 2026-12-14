@@ -81,7 +81,7 @@ The exact presence of an artifact is conditional on whether the problem actually
 
 ### Test descriptor
 
-For a successful problem, `problem.xml` must declare the selected final tests (contiguous `01`..`NN`). The total test count must always be a multiple of 10 (e.g. 10, 20, 30, 40, 50, 60, 70, 80, 90, 100... except for specialized problem types) and reference:
+For a successful problem, `problem.xml` must declare selected final tests (contiguous `01`..`NN`). Follow the scoring policy in `docs/TEST_LEVEL_SCORING.md`: exact official scored count/order/matrix and matching sample slots in TEST_LEVEL_FIXED; otherwise percentage allocation (1% = 1 test on a 100-test baseline), samples first. Do not independently force multiples of 10. Require the final quality gates in `docs/MAX_QUALITY_GATE.md` before publication, and reference:
 
 ```text
 tests/%02d

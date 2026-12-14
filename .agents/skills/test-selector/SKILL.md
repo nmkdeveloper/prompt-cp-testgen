@@ -4,9 +4,13 @@ description: Selects an optimal, reasonable number of final tests from a verifie
 ---
 # Test Selector
 
-On success, dynamically calculate and select the optimal, reasonable number of final tests. The total number of final tests selected must always be a multiple of 10 (e.g., 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, etc., except for specialized problem types). The selected suite must completely cover all subtasks and include all essential test types (samples first, minimal/boundary, brute-verified small, structural/special cases, distributed adversarial killers, max-boundary stress ending each subtask, zero/no-solution).
+Follow the scoring policy in `docs/TEST_LEVEL_SCORING.md`: exact official scored count/order/matrix and matching sample slots in TEST_LEVEL_FIXED; otherwise percentage allocation (1% = 1 test on a 100-test baseline), samples first. Do not independently force multiples of 10. Cover all subtasks and essential test families.
 
-Hard priorities:
+Use MAX by default; AUTO is explicit opt-in only. Follow `docs/DIFFICULTY_MODES.md` and `docs/MAX_QUALITY_GATE.md` from the repository root.
+
+In MAX, require 100% executed final non-sample suite kill coverage of registered meaningful wrong targets, including supplied code, generated mutants, constant and cheap-heuristic baselines, plus a final MAX-scale killer for every MAX-exposable defect. Use actual checker/scorer and problem limits; partial-scoring targets must lose full score. Report the complete verdict matrix, killed/total, survivors and MAX-only coverage. A compile error, skipped run or infrastructure failure is not a kill. Any unresolved survivor blocks PASS. Enforce `docs/MAX_QUALITY_GATE.md`.
+
+Hard priorities (all applicable quality gates are hard requirements):
 1. correctness
 2. preserved samples
 3. subtask separation and maximum-boundary requirements
@@ -16,12 +20,10 @@ Hard priorities:
 7. redundancy reduction
 
 ## Output Distribution Statistics & Regeneration Loop
-Perform an output frequency and value distribution audit across all non-sample testcases:
-- If too many outputs are identical or cluster on trivial values (excluding sample tests and problem-specific structural formats like boolean YES/NO), test selection alone is insufficient.
-- The agent must immediately modify the test generator (`generator.cpp`) and regenerate the candidate test pool from scratch until broad spectrum diversity is achieved (including both small and large answer values across the output domain) and trivial constant / $O(1)$ guessing solutions are thoroughly defeated.
-- Do not manually alter outputs to improve diversity. Modify generator logic and select valid inputs instead.
+Audit each final generated non-sample output by logical answer count, histogram, distinct count, dominant share, numeric spread or YES/NO counts, plus suite/subtask totals. Reject all-YES/all-NO multi-answer files when both outcomes can legally coexist; for t >= 10 require 10%-90% of each when attainable. Audit t=1 across files. Record evidenced mandatory special/domain exceptions only, never blanket boolean exemptions. Fix generator source and regenerate; never edit answers. Enforce `docs/MAX_QUALITY_GATE.md`.
+Recompute the final target matrix after any replacement; fail if a required gate cannot be resolved.
 
-All original sample tests come first. Where feasible, place multiple meaningful maximum-boundary tests at the end of each subtask.
+Samples remain immutable; ordinary suites place them first, fixed scoring uses matching official slots only. Where feasible, place multiple meaningful maximum-boundary tests at the end of each subtask.
 
 
 ## Execution constraints

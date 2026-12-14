@@ -4,14 +4,17 @@ description: "Always-on requirements for dynamic optimal final tests, subtasks, 
 ---
 # OJ Test Suite Requirements
 
-- Dynamically calculate the optimal, reasonable number of final tests (no rigid 100-test requirement); ensure the total number of testcases is always a multiple of 10 (except for special problem types) such as 10, 20, 30, 40, 50, 60, 70, 80, 90, 100...; the suite MUST completely cover all subtasks as well as all essential test types (samples, minimal/boundary, brute-verified, structural/special cases, distributed adversarial killers, max-boundary stress, zero/no-solution).
-- Original sample tests come first.
+- Use MAX by default; AUTO is explicit opt-in only. Follow `docs/DIFFICULTY_MODES.md` and `docs/MAX_QUALITY_GATE.md` from the repository root.
+- In MAX, require 100% executed final non-sample suite kill coverage of registered meaningful wrong targets, including supplied code, generated mutants, constant and cheap-heuristic baselines, plus a final MAX-scale killer for every MAX-exposable defect. Use actual checker/scorer and problem limits; partial-scoring targets must lose full score. Report the complete verdict matrix, killed/total, survivors and MAX-only coverage. A compile error, skipped run or infrastructure failure is not a kill. Any unresolved survivor blocks PASS. Enforce `docs/MAX_QUALITY_GATE.md`.
+
+- Follow the scoring policy in `docs/TEST_LEVEL_SCORING.md`: exact official scored count/order/matrix and matching sample slots in TEST_LEVEL_FIXED; otherwise percentage allocation (1% = 1 test on a 100-test baseline), samples first. Do not independently force multiples of 10. Cover all subtasks and essential test families.
+- Samples are immutable; ordinary suites place samples first, fixed scoring uses only matching official slots.
 - Every subtask ends with approximately 2–3 maximum-boundary tests whenever feasible.
 - Subtask count is dynamic.
 - Prefer nested subtasks when natural; structural subtasks are allowed when they create real capability boundaries.
 - Brute/reference differential testing is required where practical.
 - Wrong-solution survival must be measured and targeted.
-- Answer diversity & output statistics: perform statistical analysis of outputs across all non-sample tests. If there are too many identical outputs (excluding samples and problem-specific structural exceptions), modify generator code and regenerate tests from scratch until satisfied. Ensure output diversity across the spectrum (some small, some large, broad spread) and actively prevent trivial $O(1)$ solutions from succeeding (except for special problem types).
+- Audit each final generated non-sample output by logical answer count, histogram, distinct count, dominant share, numeric spread or YES/NO counts, plus suite/subtask totals. Reject all-YES/all-NO multi-answer files when both outcomes can legally coexist; for t >= 10 require 10%-90% of each when attainable. Audit t=1 across files. Record evidenced mandatory special/domain exceptions only, never blanket boolean exemptions. Fix generator source and regenerate; never edit answers. Enforce `docs/MAX_QUALITY_GATE.md`.
 - Include a small fraction of valid zero/no-solution cases when naturally applicable.
 - Problem score: when importing via Polygon package, problem score equals the points specified in the problem statement; if not specified, default to 1 point (1đ).
 - All test inputs and outputs must strictly conform to problem format with zero trailing spaces, no redundant blank lines, and exactly one trailing newline at EOF.

@@ -64,7 +64,8 @@
       "type": "object",
       "required": [
         "path",
-        "generated_by"
+        "generated_by",
+        "statistics"
       ],
       "properties": {
         "path": {
@@ -78,12 +79,187 @@
             "string",
             "null"
           ]
+        },
+        "statistics": {
+          "type": "object",
+          "required": [
+            "expected_answer_count",
+            "observed_answer_count",
+            "answer_type",
+            "distinct_count",
+            "dominant_share_percent",
+            "status",
+            "output_sha256"
+          ],
+          "properties": {
+            "expected_answer_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "observed_answer_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "answer_type": {
+              "enum": [
+                "binary",
+                "numeric",
+                "categorical",
+                "constructive",
+                "other"
+              ]
+            },
+            "histogram": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "histogram_path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "distinct_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "dominant_value": {},
+            "dominant_share_percent": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "yes_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "no_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "numeric_min": {
+              "type": "number"
+            },
+            "numeric_max": {
+              "type": "number"
+            },
+            "zero_or_no_solution_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "status": {
+              "enum": [
+                "PASS",
+                "REJECT",
+                "EXCEPTION",
+                "UNRESOLVED"
+              ]
+            },
+            "exception_reason": {
+              "type": "string",
+              "minLength": 1
+            },
+            "input_sha256": {
+              "type": "string",
+              "pattern": "^[a-fA-F0-9]{64}$"
+            },
+            "output_sha256": {
+              "type": "string",
+              "pattern": "^[a-fA-F0-9]{64}$"
+            }
+          },
+          "anyOf": [
+            {
+              "required": [
+                "histogram"
+              ]
+            },
+            {
+              "required": [
+                "histogram_path"
+              ]
+            }
+          ],
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "answer_type": {
+                    "const": "binary"
+                  }
+                },
+                "required": [
+                  "answer_type"
+                ]
+              },
+              "then": {
+                "required": [
+                  "yes_count",
+                  "no_count"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "status": {
+                    "const": "EXCEPTION"
+                  }
+                },
+                "required": [
+                  "status"
+                ]
+              },
+              "then": {
+                "required": [
+                  "exception_reason"
+                ]
+              }
+            }
+          ],
+          "additionalProperties": true
         }
       },
       "additionalProperties": true
     },
     "verification": {
-      "type": "object"
+      "type": "object",
+      "properties": {
+        "wrong_target_verdicts": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "verdict"
+            ],
+            "properties": {
+              "verdict": {
+                "enum": [
+                  "AC",
+                  "WA",
+                  "TLE",
+                  "RE",
+                  "MLE",
+                  "OTHER",
+                  "UNRESOLVED"
+                ]
+              },
+              "runtime_ms": {
+                "type": "number",
+                "minimum": 0
+              },
+              "score": {
+                "type": "number"
+              },
+              "checker_evidence": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        }
+      }
     },
     "official_test_index": {
       "type": [
@@ -118,22 +294,13 @@
         }
       },
       "additionalProperties": true
+    },
+    "max_scale": {
+      "type": "boolean"
+    },
+    "max_scale_evidence": {
+      "type": "string"
     }
   },
   "additionalProperties": true
 }
-
-
-## Subtask-aware trap tests and MAX-boundary policy
-
-Every trap, adversarial, corner-case, or special test must belong to a specific subtask and satisfy **all constraints of that subtask**, including its maximum input bounds and any structural restrictions. Never place a test that exceeds a subtask's limits into that subtask merely because it targets a bug or weak solution.
-
-When the user requests MAX difficulty, trap tests must also be generated at the maximum permitted scale of their assigned subtask whenever the trap's logic can be preserved at that scale. This prevents weak solutions from passing a trap only because it was placed in an easier or smaller subtask.
-
-For each trap test, record in the test plan/report:
-- intended subtask and its score percentage;
-- exact bounds/structural constraints it satisfies;
-- which bug or incorrect approach it targets;
-- whether it reaches the subtask's maximum limit (and if not, why the trap requires a smaller/exceptional case).
-
-Keep inherently small special cases (such as N=1, empty/minimal input, or a logically necessary tiny counterexample) as explicit exceptions, but do not mislabel them as MAX-boundary tests. Ensure each subtask's final/boundary tests actually reach its maximum values and its trap tests do not violate that subtask's constraints.

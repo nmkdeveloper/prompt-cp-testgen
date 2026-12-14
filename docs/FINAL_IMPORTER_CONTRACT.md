@@ -40,7 +40,8 @@ For tutorials, keep both languages whenever tutorials are supported.
 - Absolutely ZERO trailing spaces or tabs on any line.
 - Absolutely ZERO redundant newlines (no consecutive empty lines `\n\n`, exactly one trailing newline at EOF).
 - Test count follows `TEST_LEVEL_FIXED` exact counts/matrices when present; otherwise use score-percentage allocation (1% = 1 testcase on a 100-test baseline; 10% = 10, 20% = 20). Do not independently force multiples of 10.
-- Statistically audit output distributions across non-sample tests: if outputs cluster on identical values or fail to exhibit spectrum diversity (risking trivial O(1) guess solutions, except for structural formats like boolean YES/NO), modify generator code and regenerate candidate tests from scratch until diversity is achieved.
+- Audit each logical output file and the aggregate suite under `docs/MAX_QUALITY_GATE.md`: reject all-YES/all-NO multi-answer generated files when both outcomes can legally coexist; require 10%-90% each for t >= 10 when attainable, with only evidenced mandatory exceptions. Regenerate from source, never edit answers.
+- MAX is the default (AUTO explicit opt-in). Require 100% executed final non-sample registered wrong-target kill coverage and MAX-scale killers for all MAX-exposable defects, with zero unresolved survivors. Verify real checker/scorer results, anti-constant baselines, per-file statistics and regeneration evidence under `docs/MAX_QUALITY_GATE.md`.
 
 ## Importer compatibility
 

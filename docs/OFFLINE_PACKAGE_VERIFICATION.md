@@ -15,7 +15,8 @@ Use the strongest locally available combination:
 7. Native compile/runtime checks using the agent-generated protected runner.
 8. Testlib validator/checker self-tests.
 9. Reference/brute differential testing.
-10. Wrong-solution and mutant survival testing.
+10. Independently recompute per-file and suite answer statistics, verify anti-constant baseline executions and the complete final wrong-target verdict matrix under `docs/MAX_QUALITY_GATE.md`.
+    MAX is the default (AUTO explicit opt-in). Require 100% executed final non-sample registered wrong-target kill coverage and MAX-scale killers for all MAX-exposable defects, with zero unresolved survivors. Verify real checker/scorer results, anti-constant baselines, per-file statistics and regeneration evidence under `docs/MAX_QUALITY_GATE.md`.
 11. Benchmarking and reproducibility checks.
 
 No single library is authoritative. The strongest result comes from multiple independent layers.
@@ -81,7 +82,9 @@ REFERENCE OK
    ↓
 BRUTE DIFFERENTIAL OK
    ↓
-WRONG SOLUTIONS ATTACKED
+PER-FILE OUTPUT DIVERSITY PASSED
+   ↓
+FINAL WRONG-TARGET MATRIX VERIFIED (MAX: 100% COVERAGE)
    ↓
 BENCHMARK OK
    ↓

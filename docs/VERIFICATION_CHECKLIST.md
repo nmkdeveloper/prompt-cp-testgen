@@ -56,7 +56,8 @@ Before declaring a Polygon package successful, the agent must check every applic
 ## Tests & Strict I/O Whitespace Formatting
 
 - [ ] Scoring mode identified before generation: `TEST_LEVEL_FIXED` exact test count/matrix/formula if present; otherwise percentage allocation (1% = 1 test on a 100-test baseline).
-- [ ] Output distribution statistics: statistical frequency of non-sample outputs demonstrates broad spectrum diversity (some small, some large, anti-O(1) protection); if outputs overly cluster on identical values (excluding samples and YES/NO tasks), generator was modified and candidate tests regenerated from scratch.
+- [ ] Audit every generated non-sample output file by logical answer: expected/observed count, histogram, distinct values, dominant share, numeric spread or YES/NO counts. If t >= 2 independent YES/NO answers can legally coexist, reject all-YES/all-NO files and regenerate from generator source; for t >= 10 require each outcome to be 10%-90% when attainable. For t=1 audit across files. No blanket boolean exception; preserve samples and evidenced mandatory special/domain exceptions. Enforce `docs/MAX_QUALITY_GATE.md` for anti-O(1) baselines and regeneration.
+- [ ] Statistics independently recomputed on the final packaged answers; final per-file audit and exception evidence recorded.
 - [ ] Samples are unchanged in statement artifacts. Ordinary scored suites place them first; `TEST_LEVEL_FIXED` includes only samples matching explicit scored slots and does not exceed the fixed count.
 - [ ] Every input has an answer.
 - [ ] Strict I/O whitespace compliance: all test inputs and outputs (`tests/01`..`tests/NN`, `tests/01.a`..`tests/NN.a`, `.inp`, `.out`) adhere strictly to problem format.
@@ -65,7 +66,7 @@ Before declaring a Polygon package successful, the agent must check every applic
 - [ ] Every final test passes validation.
 - [ ] Every subtask ends with max-boundary tests when feasible.
 - [ ] Difficulty mode is recorded as `AUTO` or `MAX`.
-- [ ] If `MAX` was requested: each subtask reports its effective maximum valid limits and test IDs that reach them; incompatible limit combinations are explained.
+- [ ] MAX is the default unless AUTO was explicitly requested; each MAX subtask reports effective maximum limits and test IDs reaching them; incompatible limits explained.
 - [ ] Applicable special/edge families (minimum/singleton, duplicates/ties, zero/no-solution, degenerate structures, extreme values, and problem-specific cases) are audited separately from maximum-size stress tests.
 - [ ] Killer tests are distributed across the suite.
 - [ ] Answer duplication is minimized without weakening coverage.
@@ -76,7 +77,8 @@ Before declaring a Polygon package successful, the agent must check every applic
 - [ ] Supplied AC/reference code was verified before reuse.
 - [ ] Brute/reference agreement was checked on the safe brute domain.
 - [ ] Wrong solutions were run serially.
-- [ ] Meaningful wrong solutions have specialized killers.
+- [ ] In MAX mode, require an executed final non-sample suite kill rate of 100% for all registered meaningful supplied/generated wrong targets (including constant/cheap-heuristic baselines), plus a MAX-scale killer for each MAX-exposable defect. Every survivor or missing result blocks PASS. Use actual checker verdicts and official scoring; prefer universal killers, otherwise a distributed hitting set. Enforce `docs/MAX_QUALITY_GATE.md`.
+- [ ] Final verdict matrix, source/input hashes, killed/total, MAX-only coverage, per-target survivors and regeneration history recorded; no unverified/compile-only kills.
 - [ ] Reference passes all final tests.
 - [ ] Benchmark/stress behavior was checked.
 - [ ] Testlib sources use exactly `#include "testlib.h"`.
@@ -123,7 +125,7 @@ Before declaring a Polygon package successful, the agent must check every applic
 
 Every trap, adversarial, corner-case, or special test must belong to a specific subtask and satisfy **all constraints of that subtask**, including its maximum input bounds and any structural restrictions. Never place a test that exceeds a subtask's limits into that subtask merely because it targets a bug or weak solution.
 
-When the user requests MAX difficulty, trap tests must also be generated at the maximum permitted scale of their assigned subtask whenever the trap's logic can be preserved at that scale. This prevents weak solutions from passing a trap only because it was placed in an easier or smaller subtask.
+In `MAX` mode (the default), trap tests must also be generated at the maximum permitted scale of their assigned subtask whenever the trap's logic can be preserved at that scale. This prevents weak solutions from passing a trap only because it was placed in an easier or smaller subtask.
 
 For each trap test, record in the test plan/report:
 - intended subtask and its score percentage;

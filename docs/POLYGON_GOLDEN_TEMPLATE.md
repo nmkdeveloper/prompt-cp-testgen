@@ -123,8 +123,8 @@ The first tests are the original samples, preserved exactly. The sample order an
 
 ### Output Distribution Statistics & Anti-O(1) Protection
 
-- Statistically analyze output distributions across non-sample tests. The outputs must display broad spectrum diversity (some small, some large, boundary extremes, and natural zero/no-solution cases where valid), preventing trivial constant / $O(1)$ guessing codes from passing.
-- If too many non-sample outputs are identical (excluding problem-specific structural formats like boolean YES/NO), modify generator logic (`generator.cpp`) and regenerate candidate tests from scratch until diversity is achieved.
+- Audit each logical output file and the aggregate suite under `docs/MAX_QUALITY_GATE.md`: reject all-YES/all-NO multi-answer generated files when both outcomes can legally coexist; require 10%-90% each for t >= 10 when attainable, with only evidenced mandatory exceptions. Regenerate from source, never edit answers.
+- MAX is the default (AUTO explicit opt-in). Require 100% executed final non-sample registered wrong-target kill coverage and MAX-scale killers for all MAX-exposable defects, with zero unresolved survivors. Verify real checker/scorer results, anti-constant baselines, per-file statistics and regeneration evidence under `docs/MAX_QUALITY_GATE.md`. Recompute both audits on the final selected files.
 
 ### Strict Whitespace & Formatting Hygiene
 
@@ -220,7 +220,7 @@ Only the package structure and proven file-role conventions are reusable.
 
 Every trap, adversarial, corner-case, or special test must belong to a specific subtask and satisfy **all constraints of that subtask**, including its maximum input bounds and any structural restrictions. Never place a test that exceeds a subtask's limits into that subtask merely because it targets a bug or weak solution.
 
-When the user requests MAX difficulty, trap tests must also be generated at the maximum permitted scale of their assigned subtask whenever the trap's logic can be preserved at that scale. This prevents weak solutions from passing a trap only because it was placed in an easier or smaller subtask.
+In `MAX` mode (the default), trap tests must also be generated at the maximum permitted scale of their assigned subtask whenever the trap's logic can be preserved at that scale. This prevents weak solutions from passing a trap only because it was placed in an easier or smaller subtask.
 
 For each trap test, record in the test plan/report:
 - intended subtask and its score percentage;

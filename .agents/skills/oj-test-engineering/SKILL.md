@@ -14,25 +14,31 @@ Use the full pipeline in `../../../docs/WORKFLOW.md` and enforce `../../../AGENT
 - Protected child execution: 1024 MiB, 1000 ms wall, 1000 ms CPU where reliable; kill the full process tree on violation.
 - Testlib C++ include must be `#include <testlib.h>`.
 
+## Mandatory quality policy
+
+Use MAX by default; AUTO is explicit opt-in only. Follow `docs/DIFFICULTY_MODES.md` and `docs/MAX_QUALITY_GATE.md` from the repository root.
+
+In MAX, require 100% executed final non-sample suite kill coverage of registered meaningful wrong targets, including supplied code, generated mutants, constant and cheap-heuristic baselines, plus a final MAX-scale killer for every MAX-exposable defect. Use actual checker/scorer and problem limits; partial-scoring targets must lose full score. Report the complete verdict matrix, killed/total, survivors and MAX-only coverage. A compile error, skipped run or infrastructure failure is not a kill. Any unresolved survivor blocks PASS. Enforce `docs/MAX_QUALITY_GATE.md`.
+
 ## Required order
 1. Discover every input file and classify its role. Immediately create the dedicated working directory `work/<problem-id>/` (where `<problem-id>` is the problem code/short name) and initialize `work/<problem-id>/todo.md`.
 2. Reconstruct `problem.md` inside `work/<problem-id>/problem.md` from authoritative sources without semantic changes.
 3. Immediately check system availability of `g++` and `python`. If either is missing, automatically download portable standalone builds from trusted sources, extract locally, and configure environment paths to use them.
-4. Preserve all original samples exactly and reserve them as the first tests.
+4. Preserve all original samples exactly; detect TEST_LEVEL_FIXED before allocating scored samples.
 5. Resolve canonical filenames when unspecified.
 6. Detect OS, architecture, compiler, C++ standard, process/resource facilities, testlib availability, and run a host micro-benchmark to estimate FLOPS/performance for generator hard limit calibration.
 7. Generate the minimal native C++ toolchain required for the problem inside `work/<problem-id>/`, including a protected runner enforcing 1000 ms for solutions/mutants and the calibrated hard limit for generators, with an active runaway auto-break watchdog.
 8. Verify any supplied AC/official/reference code before trusting or reusing it.
 9. Determine the safe brute domain and run differential checks serially.
 10. Analyze intended, partial and wrong solution classes.
-11. Design a dynamic number of meaningful subtasks.
+11. Resolve difficulty (MAX unless explicit AUTO), scoring mode and dynamic subtasks; calculate effective maxima for each slot/subtask.
 12. Design problem-specific test families.
 13. Generate a large candidate pool with reproducible provenance.
 14. Validate candidates and run brute/reference/wrong-solution checks serially.
 15. Benchmark performance-sensitive structures under the same protected limits.
 16. Generate targeted counterexamples for meaningful survivors.
-17. Dynamically calculate and select the optimal, reasonable number of final tests, ensuring the total count is always a multiple of 10 (e.g. 10, 20, 30, 40, 50, 60, 70, 80, 90, 100... except for specialized problem types), preserving samples and completely covering all subtasks and essential test types.
-18. Audit answer diversity and output distribution statistics (excluding samples and problem-specific formats like YES/NO). If too many non-sample outputs are identical or lack spectrum diversity (clustering on trivial values, risking trivial O(1) solutions), modify generator code and regenerate candidate tests from scratch until diversity is achieved.
+17. Select final tests within the active scoring contract. Follow the scoring policy in `docs/TEST_LEVEL_SCORING.md`: exact official scored count/order/matrix and matching sample slots in TEST_LEVEL_FIXED; otherwise percentage allocation (1% = 1 test on a 100-test baseline), samples first. Do not independently force multiples of 10.
+18. Audit each final generated non-sample output by logical answer count, histogram, distinct count, dominant share, numeric spread or YES/NO counts, plus suite/subtask totals. Reject all-YES/all-NO multi-answer files when both outcomes can legally coexist; for t >= 10 require 10%-90% of each when attainable. Audit t=1 across files. Record evidenced mandatory special/domain exceptions only, never blanket boolean exemptions. Fix generator source and regenerate; never edit answers. Enforce `docs/MAX_QUALITY_GATE.md`. Re-run the complete final target matrix after every replacement.
 19. Re-run final validation and produce incremental logs/final report at `work/<problem-id>/report.md`.
 20. Build clean Polygon and Themis packages directly inside `work/<problem-id>/` (producing `work/<problem-id>/<problem-id>-polygon.zip` and `work/<problem-id>/<problem-id>-themis.zip`).
 21. Run the offline-package-verifier against both staged packages and final ZIPs in `work/<problem-id>/`. Do not use Polygon API as the authoritative verification path.
@@ -56,7 +62,7 @@ Do not include a generic runner implementation from the bundle.
 - LaTeX math subscript escaping (`$s\_1$` mandatory): all subscripts in math expressions must escape underscores with backslash (`$s\_1$`, `$a\_i$`, `$dp\_{i, j}$`) to avoid Markdown parser italic corruption.
 
 ## Final conditions
-Success requires dynamic optimal final tests (count is a multiple of 10, covering all subtasks and test types), preserved samples first, subtask boundary coverage, reference/brute verification where applicable, wrong-solution analysis, output distribution statistics audit & generator regeneration loop if clustering occurs, answer-diversity audit, statement-specified scoring (or 1đ default), protected execution, incremental logs, detailed report, clean Polygon and Themis ZIPs, and a PASS from the offline-package-verifier. ZIP readability or XML parse success alone is never sufficient.
+Success requires the active scoring contract, preserved samples, complete subtask/special-case coverage, verified reference/brute evidence, protected execution, answer audit, all applicable MAX quality gates, reports, and PASS from the offline verifier on both ZIPs. ZIP readability alone is never sufficient.
 
 If recovery is exhausted, write `FAIL` in the report and skip the problem in batch mode.
 
@@ -135,7 +141,7 @@ For each meaningful wrong solution:
 5. Prefer tests that distinguish multiple wrong solutions simultaneously.
 6. Scatter selected killer tests throughout the final suite rather than clustering them.
 
-Attempt to construct universal-killer tests on which all known wrong solutions are non-AC while the verified reference is AC. If this is not possible, use a distributed hitting set so every meaningful wrong solution is killed by at least one final test.
+Attempt to construct universal-killer tests on which all known wrong solutions are non-AC while the verified reference is AC. If this is not possible, use a distributed hitting set; in MAX it must cover 100% of registered meaningful targets with executed final evidence.
 
 Do not label a killer as successful based on theory alone; execute it.
 

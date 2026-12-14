@@ -49,7 +49,7 @@ Where the target importer requires statement sample metadata, preserve the origi
 
 ## Interaction with difficulty modes and coverage
 
-`MAX` never changes the official fixed testcase count. For a fixed matrix, maximize stress within each listed slot's legal parameters; do not add extra maximum tests. If the fixed matrix itself names parameter values, those values are authoritative and must not be increased. Retain special-case, brute-force, adversarial and performance coverage through the available slots; document any coverage that cannot fit rather than changing the official count.
+`MAX` (the default) never changes the official fixed testcase count or matrix. Maximize within each slot, retaining required special cases and coverage. Apply `docs/MAX_QUALITY_GATE.md` with actual scores for partial-scoring tasks. If the fixed matrix prevents a required kill, document the constraint and fail the unresolved MAX gate; never add slots or change scores. Output diversity exceptions require evidence of the slot constraints.
 
 ## Required report fields
 
@@ -71,7 +71,7 @@ The percentage-based subtask test-count rule remains the fallback only when no f
 
 Every trap, adversarial, corner-case, or special test must belong to a specific subtask and satisfy **all constraints of that subtask**, including its maximum input bounds and any structural restrictions. Never place a test that exceeds a subtask's limits into that subtask merely because it targets a bug or weak solution.
 
-When the user requests MAX difficulty, trap tests must also be generated at the maximum permitted scale of their assigned subtask whenever the trap's logic can be preserved at that scale. This prevents weak solutions from passing a trap only because it was placed in an easier or smaller subtask.
+In `MAX` mode (the default), trap tests must also be generated at the maximum permitted scale of their assigned subtask whenever the trap's logic can be preserved at that scale. This prevents weak solutions from passing a trap only because it was placed in an easier or smaller subtask.
 
 For each trap test, record in the test plan/report:
 - intended subtask and its score percentage;

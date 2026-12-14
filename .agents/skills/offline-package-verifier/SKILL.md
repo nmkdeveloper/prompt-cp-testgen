@@ -209,16 +209,17 @@ Before a package can be accepted, all textual and markup components must pass st
 
 ### Layer 5 — Test-set semantics
 
-Verify the final testset has a valid, dynamically calculated optimal test count covering all subtasks and essential test types for a successful problem (no rigid 100-test requirement).
+Verify the final testset under the active scoring contract. Use MAX by default; AUTO is explicit opt-in only. Follow `docs/DIFFICULTY_MODES.md` and `docs/MAX_QUALITY_GATE.md` from the repository root.
 
 Verify:
-- total test count is always a multiple of 10 (e.g. 10, 20, 30, 40, 50, 60, 70, 80, 90, 100... except for specialized problem types);
-- output distribution statistics: confirm statistical output diversity across non-sample tests (some small, some large, avoiding excessive identical answers or trivial O(1) domination, except for structural formats like YES/NO);
+- Follow the scoring policy in `docs/TEST_LEVEL_SCORING.md`: exact official scored count/order/matrix and matching sample slots in TEST_LEVEL_FIXED; otherwise percentage allocation (1% = 1 test on a 100-test baseline), samples first. Do not independently force multiples of 10.
+- Audit each final generated non-sample output by logical answer count, histogram, distinct count, dominant share, numeric spread or YES/NO counts, plus suite/subtask totals. Reject all-YES/all-NO multi-answer files when both outcomes can legally coexist; for t >= 10 require 10%-90% of each when attainable. Audit t=1 across files. Record evidenced mandatory special/domain exceptions only, never blanket boolean exemptions. Fix generator source and regenerate; never edit answers. Enforce `docs/MAX_QUALITY_GATE.md`.
+- Independently parse actual packaged answer files and recompute per-file and aggregate statistics; verify exception evidence and final input/output hashes.
 - tests are contiguous 01..NN under the target naming convention (%02d pattern preferred);
 - every input has an answer;
 - no missing answer files;
 - no orphan input/output files;
-- sample tests are first;
+- samples are immutable; ordinary suites place them first, fixed scoring uses matching official slots only;
 - subtask/group assignment matches the intended design and covers all subtasks;
 - each subtask ends with multiple max-boundary tests whenever feasible;
 - generator metadata resolves to real resources when retained in the package;
@@ -287,7 +288,8 @@ The checker must not be weakened merely to accept a reference solution.
 
 Run the verified reference on all final tests.
 
-Run all meaningful wrong solutions/mutants serially.
+Run all registered meaningful wrong solutions/mutants serially on the final non-sample scored tests. In MAX, require 100% executed final non-sample suite kill coverage of registered meaningful wrong targets, including supplied code, generated mutants, constant and cheap-heuristic baselines, plus a final MAX-scale killer for every MAX-exposable defect. Use actual checker/scorer and problem limits; partial-scoring targets must lose full score. Report the complete verdict matrix, killed/total, survivors and MAX-only coverage. A compile error, skipped run or infrastructure failure is not a kill. Any unresolved survivor blocks PASS. Enforce `docs/MAX_QUALITY_GATE.md`.
+Independently verify the complete final execution matrix, actual checker/scorer verdicts, target/source and test hashes, and regeneration history.
 
 The final report must show which tests produce:
 - AC;
@@ -338,6 +340,8 @@ Mark the package `FAIL` if, after reasonable automatic recovery:
 - samples cannot be proven unchanged;
 - reference and brute remain inconsistent on required domains;
 - final testset is incomplete;
+- per-file output quality gate, anti-constant baseline checks or final output statistics are unresolved;
+- MAX wrong-target kill coverage is below 100%, a target is unresolved, or MAX-scale kill evidence is missing;
 - checker/validator behavior is unresolved;
 - runtime protection cannot be trusted on the host;
 - package grammar is incompatible with the target golden profile;

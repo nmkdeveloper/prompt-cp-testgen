@@ -13,7 +13,7 @@
 - Subtasks: {{SUBTASK_COUNT}}
 - Scoring mode: {{SCORING_MODE}}
 - Final tests: {{FINAL_TEST_COUNT}} (official target: {{OFFICIAL_TEST_COUNT}})
-- Difficulty mode: {{DIFFICULTY_MODE}} (AUTO by default; MAX only when explicitly requested)
+- Difficulty mode: {{DIFFICULTY_MODE}} (MAX by default; AUTO only when explicitly requested)
 - Problem score: {{PROBLEM_SCORE}} (statement points or 1đ default)
 - Candidate tests generated: {{CANDIDATE_COUNT}}
 - Brute-verified candidates: {{BRUTE_VERIFIED_COUNT}}
@@ -48,11 +48,30 @@
 
 ## Wrong solutions / mutants
 
-| ID | Type | Passed | Failed | Surviving subtasks | Killer tests | Status |
-|---|---|---:|---:|---|---|---|
+| ID | Type / defect | AC count | WA/TLE/RE/MLE count | Subtask survival / score | Killer IDs | MAX killer IDs | Status |
+|---|---|---:|---:|---|---|---|---|
 | {{WRONG_ROWS}} |
 
+- Registered meaningful targets / killed: {{TARGET_COUNT}} / {{KILLED_COUNT}}
+- Kill rate (%): {{KILL_RATE_PERCENT}} (MAX requires 100%)
+- Survivor IDs / unresolved targets: {{SURVIVOR_IDS}} / {{UNRESOLVED_TARGET_IDS}}
+- MAX-eligible targets / MAX-killed: {{MAX_ELIGIBLE_COUNT}} / {{MAX_KILLED_COUNT}}
+- MAX survivor IDs: {{MAX_SURVIVOR_IDS}}
+- Target registry, source hashes and exclusion evidence: {{TARGET_REGISTRY_PATH}}
+- Complete final per-test verdict/score matrix and hash: {{VERDICT_MATRIX_PATH}} / {{VERDICT_MATRIX_SHA256}}
+- Constant and cheap-heuristic baseline audit: {{BASELINE_STATUS}}
+
 ## Answer distribution & Output statistics
+
+| Test ID | Subtask / role | Expected / actual answers | YES / NO (if binary) | Distinct | Dominant share | Min / max (if numeric) | Status / exception evidence |
+|---|---|---|---|---:|---:|---|---|
+| {{PER_TEST_OUTPUT_STAT_ROWS}} |
+
+- Full histograms, test hashes and aggregate statistics: {{OUTPUT_STATISTICS_PATH}}
+- Regeneration count / history: {{REGENERATION_COUNT}} / {{REGENERATION_HISTORY_PATH}}
+- Per-file output quality gate: {{OUTPUT_AUDIT_STATUS}}
+- MAX quality gate: {{MAX_QUALITY_GATE_STATUS}}
+
 
 - Unique answers: {{UNIQUE_ANSWERS}}
 - Duplicate-answer tests: {{DUPLICATE_ANSWER_TESTS}}
@@ -72,6 +91,8 @@
 - Reference on all final tests: {{REFERENCE_FINAL_STATUS}}
 - Brute/reference differential: {{BRUTE_FINAL_STATUS}}
 - Wrong-solution audit: {{WRONG_STATUS}}
+- Independent recomputation of final packaged statistics and verification of final verdict matrix: {{FINAL_EVIDENCE_STATUS}}
+- Applicable quality gates under `docs/MAX_QUALITY_GATE.md`: {{QUALITY_GATE_STATUS}}
 - Benchmark: {{BENCHMARK_STATUS}}
 - Manual testcase editing detected: {{MANUAL_EDIT_STATUS}}
 - Strict I/O whitespace compliance: {{IO_WHITESPACE_STATUS}}
@@ -128,7 +149,7 @@
 
 Every trap, adversarial, corner-case, or special test must belong to a specific subtask and satisfy **all constraints of that subtask**, including its maximum input bounds and any structural restrictions. Never place a test that exceeds a subtask's limits into that subtask merely because it targets a bug or weak solution.
 
-When the user requests MAX difficulty, trap tests must also be generated at the maximum permitted scale of their assigned subtask whenever the trap's logic can be preserved at that scale. This prevents weak solutions from passing a trap only because it was placed in an easier or smaller subtask.
+In `MAX` mode (the default), trap tests must also be generated at the maximum permitted scale of their assigned subtask whenever the trap's logic can be preserved at that scale. This prevents weak solutions from passing a trap only because it was placed in an easier or smaller subtask.
 
 For each trap test, record in the test plan/report:
 - intended subtask and its score percentage;

@@ -1,6 +1,6 @@
 bundle:
   name: oj-test-engineering-antigravity-cursor
-  version: 2.8.0
+  version: 2.9.0
   purpose: autonomous single-agent competitive-programming test engineering with Polygon,
     Themis and standalone statement outputs
 platforms:
@@ -21,6 +21,7 @@ core_artifacts:
 - templates/
 - vendor/testlib/
 - docs/TEST_LEVEL_SCORING.md
+- docs/MAX_QUALITY_GATE.md
 policy_changes:
   runtime_sources_bundled: false
   agent_generates_runtime_sources: true
@@ -39,8 +40,18 @@ policy_changes:
   work_directory_pattern: work/<problem-id>/
   output_directory_pattern: outputs/<problem-id>/
   difficulty_modes:
-  - auto
   - max
+  - auto
+  default_difficulty_mode: MAX
+  auto_requires_explicit_request: true
+  max_quality_gate: docs/MAX_QUALITY_GATE.md
+  max_required_wrong_target_kill_rate_percent: 100
+  max_scale_kill_evidence_required: true
+  per_file_output_statistics_required: true
+  reject_homogeneous_binary_when_mix_legal: true
+  binary_minority_share_percent_when_attainable: 10
+  binary_balance_min_answer_count: 10
+  quality_gate_fail_closed: true
   max_mode_principal_tests: effective maximum valid limits per subtask
   testlib_include: '#include "testlib.h"'
   statement_markdown_output: outputs/<problem-id>/<problem-id>-statement.md
@@ -65,8 +76,8 @@ notes:
 - Verified final Polygon and Themis ZIPs must be exported to outputs/<problem-id>/.
 - After both ZIPs pass archive-level verification, export a standalone canonical statement
   Markdown to outputs/<problem-id>/<problem-id>-statement.md.
-- Explicit maximum-difficulty requests activate MAX mode: principal tests hit each
-    subtask effective maximum limits, while special cases remain covered separately.
+- MAX is the default; AUTO requires explicit opt-in. Principal tests and scalable traps
+  hit effective subtask maxima; necessary special cases remain audited separately.
 - TEST_LEVEL_FIXED scoring takes precedence over percentage-based subtask test allocation;
   unmatched statement samples are not extra scored tests.
 skills:
@@ -79,18 +90,3 @@ verification:
   golden_template_required: true
 references:
   importer_source: references/codeforces_polygon.py
-
-
-## Subtask-aware trap tests and MAX-boundary policy
-
-Every trap, adversarial, corner-case, or special test must belong to a specific subtask and satisfy **all constraints of that subtask**, including its maximum input bounds and any structural restrictions. Never place a test that exceeds a subtask's limits into that subtask merely because it targets a bug or weak solution.
-
-When the user requests MAX difficulty, trap tests must also be generated at the maximum permitted scale of their assigned subtask whenever the trap's logic can be preserved at that scale. This prevents weak solutions from passing a trap only because it was placed in an easier or smaller subtask.
-
-For each trap test, record in the test plan/report:
-- intended subtask and its score percentage;
-- exact bounds/structural constraints it satisfies;
-- which bug or incorrect approach it targets;
-- whether it reaches the subtask's maximum limit (and if not, why the trap requires a smaller/exceptional case).
-
-Keep inherently small special cases (such as N=1, empty/minimal input, or a logically necessary tiny counterexample) as explicit exceptions, but do not mislabel them as MAX-boundary tests. Ensure each subtask's final/boundary tests actually reach its maximum values and its trap tests do not violate that subtask's constraints.

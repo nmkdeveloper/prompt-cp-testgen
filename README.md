@@ -2,9 +2,16 @@
 
 A specification-first, autonomous competitive-programming test-engineering skill bundle for Antigravity and Cursor. It reconstructs problems from PDFs/images/files, verifies supplied solutions, designs dynamic subtasks, generates and audits tests, benchmarks code, and produces verified Polygon and Themis packages plus a standalone statement Markdown.
 
-## v2.8.0 — fixed test-level scoring and sample exclusion from scored matrices
+## v2.9.0 — MAX by default, 100% measured wrong-target coverage and per-file output audit
 
-- Added explicit `AUTO` and `MAX` testcase-generation modes. `MAX` is activated only when requested and drives principal stress tests to each subtask's effective maximum valid limits, while preserving a separately audited special-case suite.
+- Use `MAX` by default; use `AUTO` only on an explicit user request for AUTO/mixed-size generation.
+- In MAX mode, require an executed final non-sample suite kill rate of 100% for all registered meaningful supplied/generated wrong targets (including constant/cheap-heuristic baselines), plus a MAX-scale killer for each MAX-exposable defect. Every survivor or missing result blocks PASS. Use actual checker verdicts and official scoring; prefer universal killers, otherwise a distributed hitting set. Enforce `docs/MAX_QUALITY_GATE.md`.
+- Audit every generated non-sample output file by logical answer: expected/observed count, histogram, distinct values, dominant share, numeric spread or YES/NO counts. If t >= 2 independent YES/NO answers can legally coexist, reject all-YES/all-NO files and regenerate from generator source; for t >= 10 require each outcome to be 10%-90% when attainable. For t=1 audit across files. No blanket boolean exception; preserve samples and evidenced mandatory special/domain exceptions. Enforce `docs/MAX_QUALITY_GATE.md` for anti-O(1) baselines and regeneration.
+- Full policy: [MAX quality gate](docs/MAX_QUALITY_GATE.md). The bundle generates problem-specific runtime tools; the guarantee is over executed registered targets, not all conceivable wrong code.
+
+## v2.8.0 — fixed test-level scoring and sample exclusion from scored matrices (historical)
+
+- Introduced `AUTO` and `MAX` testcase-generation modes; v2.9.0 supersedes the original default.
 - Kept source, binaries, intermediate tests, logs, reports and staging under `work/<problem-id>/`; exported verified Polygon and Themis ZIPs plus a standalone canonical statement Markdown file to `outputs/<problem-id>/`.
 - Added `TEST_LEVEL_FIXED` for problems with an exact scored-test count, per-test limits/points, explicit test matrices, or per-test scoring formulas.
 - Fixed-count test matrices override percentage-based subtask allocation and never gain extra sample/special/MAX tests. Samples remain unchanged in the statement but enter the scored suite only when they match an official slot.
@@ -86,7 +93,7 @@ Before test selection, detect `TEST_LEVEL_FIXED` for explicitly fixed per-test s
 
 ## Difficulty modes
 
-The generator supports `AUTO` (default) and explicit `MAX` mode. When the user asks for maximum difficulty, `MAX` skips a gradual size ladder and makes the principal tests hit each subtask's own effective maximum limits, while keeping a separately audited set of applicable special/edge cases. See [`docs/DIFFICULTY_MODES.md`](docs/DIFFICULTY_MODES.md).
+Use `MAX` by default; use `AUTO` only on an explicit user request for AUTO/mixed-size generation. MAX skips gradual size ramps and reaches each subtask's own effective maximum limits; special/edge cases remain audited. See [difficulty modes](docs/DIFFICULTY_MODES.md) and [MAX quality gate](docs/MAX_QUALITY_GATE.md).
 
 ## Final outputs
 
@@ -151,7 +158,7 @@ Never manually edit generated `.in`/`.out` artifacts. If something is wrong, fix
 
 ## Difficulty modes
 
-`AUTO` is the default test-generation mode. If the user explicitly asks for maximum difficulty, use `MAX`: skip gradual size escalation, test at each subtask's effective maximum limits, and still include a separately audited set of applicable special/edge cases. The full policy is in [`docs/DIFFICULTY_MODES.md`](docs/DIFFICULTY_MODES.md).
+Use `MAX` by default; use `AUTO` only on an explicit user request for AUTO/mixed-size generation. See [difficulty modes](docs/DIFFICULTY_MODES.md).
 
 ## Dynamic subtasks
 
@@ -167,7 +174,7 @@ Provided AC/accepted/reference code is prioritized but never trusted blindly. Ve
 
 ## Answer policy & Output distribution statistics
 
-Answers are generated from the verified reference/oracle. Compute statistical frequency and value distribution across all non-sample testcases. If too many outputs are identical or fail to exhibit spectrum diversity across the valid range (some small, some large, boundary extremes, anti-O(1) protection, excluding structural formats like boolean YES/NO), modify generator code (`generator.cpp`) and regenerate tests from scratch until diversity is achieved. Never modify an answer by hand to improve diversity.
+Answers are generated only from the verified reference/oracle. Audit every generated non-sample output file by logical answer: expected/observed count, histogram, distinct values, dominant share, numeric spread or YES/NO counts. If t >= 2 independent YES/NO answers can legally coexist, reject all-YES/all-NO files and regenerate from generator source; for t >= 10 require each outcome to be 10%-90% when attainable. For t=1 audit across files. No blanket boolean exception; preserve samples and evidenced mandatory special/domain exceptions. Enforce `docs/MAX_QUALITY_GATE.md` for anti-O(1) baselines and regeneration. Never edit answers manually.
 
 ## Logging and final report
 
@@ -237,7 +244,7 @@ In addition to the Polygon package, the agent generates a companion Themis packa
 
 ## Specialized killer tests
 
-The final test suite must contain specialized tests that are *distributed* through the suite rather than placed in one contiguous "wrong-solution" block. A meaningful wrong solution must be defeated by at least one final test whenever feasible. The agent should also search for universal-killer inputs on which every known wrong solution gets a non-AC outcome (WA/TLE/RE) while the verified reference gets AC; when no universal input exists, use a distributed hitting set of specialized tests.
+In MAX mode, require an executed final non-sample suite kill rate of 100% for all registered meaningful supplied/generated wrong targets (including constant/cheap-heuristic baselines), plus a MAX-scale killer for each MAX-exposable defect. Every survivor or missing result blocks PASS. Use actual checker verdicts and official scoring; prefer universal killers, otherwise a distributed hitting set. Enforce `docs/MAX_QUALITY_GATE.md`. Distribute killers across subtasks and the final suite, preserving official scored slots.
 
 
 ## Offline package verification (mandatory)
@@ -304,7 +311,7 @@ An I/O mismatch or formatting violation is a correctness failure and must be fix
 
 Every trap, adversarial, corner-case, or special test must belong to a specific subtask and satisfy **all constraints of that subtask**, including its maximum input bounds and any structural restrictions. Never place a test that exceeds a subtask's limits into that subtask merely because it targets a bug or weak solution.
 
-When the user requests MAX difficulty, trap tests must also be generated at the maximum permitted scale of their assigned subtask whenever the trap's logic can be preserved at that scale. This prevents weak solutions from passing a trap only because it was placed in an easier or smaller subtask.
+In `MAX` mode (the default), trap tests must also be generated at the maximum permitted scale of their assigned subtask whenever the trap's logic can be preserved at that scale. This prevents weak solutions from passing a trap only because it was placed in an easier or smaller subtask.
 
 For each trap test, record in the test plan/report:
 - intended subtask and its score percentage;

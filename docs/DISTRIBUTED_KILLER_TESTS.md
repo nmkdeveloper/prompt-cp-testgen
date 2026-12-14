@@ -26,7 +26,7 @@ The final selection algorithm should treat killer tests as hard constraints on t
 
 ## Per-wrong-solution requirement
 
-For each meaningful wrong solution, find at least one executed final testcase that kills it whenever feasible.
+In MAX mode, require an executed final non-sample suite kill rate of 100% for all registered meaningful supplied/generated wrong targets (including constant/cheap-heuristic baselines), plus a MAX-scale killer for each MAX-exposable defect. Every survivor or missing result blocks PASS. Use actual checker verdicts and official scoring; prefer universal killers, otherwise a distributed hitting set. Enforce `docs/MAX_QUALITY_GATE.md`.
 
 A useful killer satisfies:
 
@@ -51,7 +51,7 @@ W03 → non-AC
 
 These are valuable because one test can eliminate many wrong solutions.
 
-Do not require a universal killer to exist. If none exists, construct a distributed hitting set.
+Do not require a universal killer to exist. If none exists, construct a distributed hitting set covering 100% of registered meaningful targets in MAX.
 
 ## Hitting-set objective
 
@@ -75,7 +75,7 @@ A killer is valid only after execution. The agent must not claim that a test kil
 
 Every trap, adversarial, corner-case, or special test must belong to a specific subtask and satisfy **all constraints of that subtask**, including its maximum input bounds and any structural restrictions. Never place a test that exceeds a subtask's limits into that subtask merely because it targets a bug or weak solution.
 
-When the user requests MAX difficulty, trap tests must also be generated at the maximum permitted scale of their assigned subtask whenever the trap's logic can be preserved at that scale. This prevents weak solutions from passing a trap only because it was placed in an easier or smaller subtask.
+In `MAX` mode (the default), trap tests must also be generated at the maximum permitted scale of their assigned subtask whenever the trap's logic can be preserved at that scale. This prevents weak solutions from passing a trap only because it was placed in an easier or smaller subtask.
 
 For each trap test, record in the test plan/report:
 - intended subtask and its score percentage;

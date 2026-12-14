@@ -73,9 +73,9 @@ Derive families from the actual problem, including only those that are relevant:
 
 Answers must come from the verified reference/oracle. Never manually alter or fabricate outputs.
 
-- **Statistical Distribution Audit**: Compute output frequency and value distribution statistics across all non-sample testcases.
+- **Statistical Distribution Audit**: Audit every generated non-sample output file by logical answer: expected/observed count, histogram, distinct values, dominant share, numeric spread or YES/NO counts. If t >= 2 independent YES/NO answers can legally coexist, reject all-YES/all-NO files and regenerate from generator source; for t >= 10 require each outcome to be 10%-90% when attainable. For t=1 audit across files. No blanket boolean exception; preserve samples and evidenced mandatory special/domain exceptions. Enforce `docs/MAX_QUALITY_GATE.md` for anti-O(1) baselines and regeneration.
 - **Spectrum Diversity & Anti-O(1)**: The output distribution must exhibit broad spread across the valid output domain (some small, some medium, some large, boundary extremes, and a small fraction of valid zero/no-solution cases when applicable). Avoid generating testsets where answers overwhelmingly cluster on a constant value (e.g., all 0, all -1, all 1), which could permit trivial constant/$O(1)$ guessing solutions to pass.
-- **Generator Modification & Regeneration Loop**: If post-generation analysis reveals that too many non-sample outputs are identical (excluding problem-specific structural exceptions like boolean YES/NO), test selection alone is insufficient: the agent MUST immediately modify generator parameters and generation logic (`generator.cpp`) and regenerate the candidate test pool from scratch until output diversity is achieved.
+- **Generator Modification & Regeneration Loop**: Reject weak generated files, modify generator parameters/logic and regenerate from source; rebuild the candidate pool when logic changes. Recompute the full final audit and kill matrix after replacements. Never edit outputs.
 
 ## Selection
 
@@ -90,19 +90,19 @@ Think of candidate selection as a set-cover problem over:
 - answer diversity
 - redundancy reduction
 
-Correctness is a hard constraint, not a score bonus.
+Correctness is a hard constraint, not a score bonus. In MAX mode, require an executed final non-sample suite kill rate of 100% for all registered meaningful supplied/generated wrong targets (including constant/cheap-heuristic baselines), plus a MAX-scale killer for each MAX-exposable defect. Every survivor or missing result blocks PASS. Use actual checker verdicts and official scoring; prefer universal killers, otherwise a distributed hitting set. Enforce `docs/MAX_QUALITY_GATE.md`.
 
 
 ## Requested difficulty mode
 
-Follow [`docs/DIFFICULTY_MODES.md`](DIFFICULTY_MODES.md) as the authoritative policy. `AUTO` is the default. When the user explicitly requests maximum difficulty/maximum limits, switch to `MAX`: skip a smooth size ramp, generate the principal stress cases at each subtask's own effective maximum limits, and retain a separately audited family of applicable special/edge cases. For ordinary subtask suites, keep samples first and end every subtask with maximum-boundary tests. In `TEST_LEVEL_FIXED`, MAX may not alter the fixed count or matrix; maximize within existing slots only.
+Use `MAX` by default; use `AUTO` only on an explicit user request for AUTO/mixed-size generation. Principal MAX stress cases must reach each subtask's effective maximum limits, with special/edge cases retained. Keep samples first in ordinary suites; TEST_LEVEL_FIXED preserves exact scored slots. See [difficulty modes](DIFFICULTY_MODES.md).
 
 
 ## Subtask-aware trap tests and MAX-boundary policy
 
 Every trap, adversarial, corner-case, or special test must belong to a specific subtask and satisfy **all constraints of that subtask**, including its maximum input bounds and any structural restrictions. Never place a test that exceeds a subtask's limits into that subtask merely because it targets a bug or weak solution.
 
-When the user requests MAX difficulty, trap tests must also be generated at the maximum permitted scale of their assigned subtask whenever the trap's logic can be preserved at that scale. This prevents weak solutions from passing a trap only because it was placed in an easier or smaller subtask.
+In `MAX` mode (the default), trap tests must also be generated at the maximum permitted scale of their assigned subtask whenever the trap's logic can be preserved at that scale. This prevents weak solutions from passing a trap only because it was placed in an easier or smaller subtask.
 
 For each trap test, record in the test plan/report:
 - intended subtask and its score percentage;

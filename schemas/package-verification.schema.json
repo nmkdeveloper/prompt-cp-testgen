@@ -2,23 +2,159 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Offline Polygon Package Verification Report",
   "type": "object",
-  "required": ["status", "layers"],
+  "required": [
+    "status",
+    "layers"
+  ],
   "properties": {
-    "status": {"enum": ["PASS", "FAIL"]},
+    "status": {
+      "enum": [
+        "PASS",
+        "FAIL"
+      ]
+    },
     "layers": {
       "type": "object",
       "additionalProperties": {
         "type": "object",
-        "required": ["status"],
+        "required": [
+          "status"
+        ],
         "properties": {
-          "status": {"enum": ["PASS", "FAIL", "WARN", "SKIP"]},
-          "evidence": {"type": "array", "items": {"type": "string"}},
-          "issues": {"type": "array", "items": {"type": "string"}},
-          "recovery": {"type": "array", "items": {"type": "string"}}
+          "status": {
+            "enum": [
+              "PASS",
+              "FAIL",
+              "WARN",
+              "SKIP"
+            ]
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "recovery": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
         },
         "additionalProperties": true
       }
+    },
+    "difficulty_mode": {
+      "enum": [
+        "MAX",
+        "AUTO"
+      ],
+      "default": "MAX"
     }
   },
-  "additionalProperties": true
+  "additionalProperties": true,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "PASS"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "difficulty_mode"
+        ],
+        "properties": {
+          "layers": {
+            "required": [
+              "per_file_output_statistics",
+              "anti_constant_baselines",
+              "final_wrong_target_matrix"
+            ],
+            "properties": {
+              "per_file_output_statistics": {
+                "properties": {
+                  "status": {
+                    "const": "PASS"
+                  }
+                },
+                "required": [
+                  "status"
+                ]
+              },
+              "anti_constant_baselines": {
+                "properties": {
+                  "status": {
+                    "const": "PASS"
+                  }
+                },
+                "required": [
+                  "status"
+                ]
+              },
+              "final_wrong_target_matrix": {
+                "properties": {
+                  "status": {
+                    "const": "PASS"
+                  }
+                },
+                "required": [
+                  "status"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "PASS"
+          },
+          "difficulty_mode": {
+            "const": "MAX"
+          }
+        },
+        "required": [
+          "status",
+          "difficulty_mode"
+        ]
+      },
+      "then": {
+        "properties": {
+          "layers": {
+            "required": [
+              "max_kill_gate"
+            ],
+            "properties": {
+              "max_kill_gate": {
+                "properties": {
+                  "status": {
+                    "const": "PASS"
+                  }
+                },
+                "required": [
+                  "status"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }

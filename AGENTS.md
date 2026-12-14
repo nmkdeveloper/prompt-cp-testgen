@@ -11,12 +11,12 @@ Non-negotiable principles:
 - Never invent or silently repair the statement, samples, constraints, scoring or explicit filenames.
 - Prefer supplied AC/reference code, but verify it with brute/adversarial checks before promoting it to the reference.
 - Dynamically design subtasks; prefer nested ladders when naturally possible and use meaningful structural subtasks when appropriate.
-- Follow `docs/DIFFICULTY_MODES.md`: use `AUTO` by default; on an explicit maximum-difficulty request, use `MAX` with principal tests at each subtask's effective maximum limits plus separately audited special/edge cases. Do not use a smooth size ramp in `MAX` mode.
+- Follow `docs/DIFFICULTY_MODES.md`: Use `MAX` by default; use `AUTO` only on an explicit user request for AUTO/mixed-size generation. Principal MAX tests reach each subtask's effective maximum valid limits; retain special/edge cases.
 - Apply the scoring-policy precedence in `docs/TEST_LEVEL_SCORING.md`: `TEST_LEVEL_FIXED` exact test counts/matrices and per-test score formulas override percentage-based subtask allocation and never permit extra sample/special/MAX tests. Only when no fixed test-level scoring contract exists, allocate tests by subtask percentage (1% = 1 test on a 100-test baseline).
 - Put multiple meaningful max-boundary tests at the end of each subtask whenever feasible.
 - Use testlib for direct C++ test-engineering components where applicable and include it as `#include "testlib.h"` only.
 - Do not manually edit generated `.in/.out` files. Fix source and regenerate.
-- Output statistics & answer diversity: compile statistical frequency analysis of outputs across all non-sample tests; if there are too many identical outputs (excluding samples and problem-specific structural exceptions), modify generator code and regenerate tests from scratch until satisfied. Ensure output diversity across the entire spectrum (some small, some large, broad spread) and actively prevent trivial $O(1)$ solutions from succeeding (except for special problem types). Keep answers generated from the verified reference and include a small number of valid no-solution/zero cases when applicable.
+- Audit every generated non-sample output file by logical answer: expected/observed count, histogram, distinct values, dominant share, numeric spread or YES/NO counts. If t >= 2 independent YES/NO answers can legally coexist, reject all-YES/all-NO files and regenerate from generator source; for t >= 10 require each outcome to be 10%-90% when attainable. For t=1 audit across files. No blanket boolean exception; preserve samples and evidenced mandatory special/domain exceptions. Enforce `docs/MAX_QUALITY_GATE.md` for anti-O(1) baselines and regeneration.
 - Every untrusted executable must be run through an agent-generated native protected runner with 1 GiB RAM and enforced differentiated hard time limits: contestant/reference/mutant runs honor the statement-defined per-test limit (fallback 1000 ms only when unspecified); internal helpers use 1000 ms; generator-heavy work may use a calibrated allowance. Include an active watchdog and kill the entire process tree on violation.
 - Token economy in generated code: generate dense, compact code (multiple statements per line where practical) and concise variable/function names to conserve tokens without altering semantics.
 - Code comments convention: comment only on functions that genuinely require explanation; comments must strictly state core logic, inputs, and return value, and must be written exclusively in English.
@@ -75,7 +75,7 @@ Distributed Wrong-Solution Killer Requirement
 
 - Do not cluster all killer tests into one final block.
 - Distribute specialized killer tests across the suite and across relevant subtasks, while preserving sample-first ordering and subtask max-boundary endings.
-- For every meaningful wrong solution, create at least one dedicated final killer test whenever feasible.
+- In MAX mode, require an executed final non-sample suite kill rate of 100% for all registered meaningful supplied/generated wrong targets (including constant/cheap-heuristic baselines), plus a MAX-scale killer for each MAX-exposable defect. Every survivor or missing result blocks PASS. Use actual checker verdicts and official scoring; prefer universal killers, otherwise a distributed hitting set. Enforce `docs/MAX_QUALITY_GATE.md`.
 - Whenever a single input can make every known wrong solution terminate non-AC (WA/TLE/RE) while the verified reference is AC, prioritize and distribute such universal-killer tests.
 - If no single universal-killer input exists, build a small distributed hitting set so every meaningful wrong solution is defeated by one or more specialized tests.
 
@@ -210,7 +210,7 @@ To prevent workspace clutter, isolate test generation artifacts, and ensure clea
 
 Every trap, adversarial, corner-case, or special test must belong to a specific subtask and satisfy **all constraints of that subtask**, including its maximum input bounds and any structural restrictions. Never place a test that exceeds a subtask's limits into that subtask merely because it targets a bug or weak solution.
 
-When the user requests MAX difficulty, trap tests must also be generated at the maximum permitted scale of their assigned subtask whenever the trap's logic can be preserved at that scale. This prevents weak solutions from passing a trap only because it was placed in an easier or smaller subtask.
+In `MAX` mode (the default), trap tests must also be generated at the maximum permitted scale of their assigned subtask whenever the trap's logic can be preserved at that scale. This prevents weak solutions from passing a trap only because it was placed in an easier or smaller subtask.
 
 For each trap test, record in the test plan/report:
 - intended subtask and its score percentage;
