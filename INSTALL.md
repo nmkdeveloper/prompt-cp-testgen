@@ -49,9 +49,8 @@ Do not use the angle-bracket form `#include <testlib.h>`.
 
 The generated protected runner must enforce:
 
-- 1024 MiB memory
-- 1000 ms wall time
-- 1000 ms CPU time where the host exposes a reliable CPU-time limit
+- statement-defined contestant, reference and mutant time and memory limits per test (fallback 1000 ms and 1024 MiB when unspecified)
+- helper limits from `config/execution-limits.yaml` (1024 MiB and 1000 ms wall/CPU where reliable)
 - process-tree cleanup
 
 ## Invocation

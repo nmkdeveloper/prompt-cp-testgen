@@ -53,13 +53,26 @@
 | {{WRONG_ROWS}} |
 
 - Registered meaningful targets / killed: {{TARGET_COUNT}} / {{KILLED_COUNT}}
-- Kill rate (%): {{KILL_RATE_PERCENT}} (MAX requires 100%)
+- Suite kill rate (%): {{KILL_RATE_PERCENT}} (MAX requires 100%)
 - Survivor IDs / unresolved targets: {{SURVIVOR_IDS}} / {{UNRESOLVED_TARGET_IDS}}
 - MAX-eligible targets / MAX-killed: {{MAX_ELIGIBLE_COUNT}} / {{MAX_KILLED_COUNT}}
 - MAX survivor IDs: {{MAX_SURVIVOR_IDS}}
 - Target registry, source hashes and exclusion evidence: {{TARGET_REGISTRY_PATH}}
 - Complete final per-test verdict/score matrix and hash: {{VERDICT_MATRIX_PATH}} / {{VERDICT_MATRIX_SHA256}}
 - Constant and cheap-heuristic baseline audit: {{BASELINE_STATUS}}
+
+## MAX per-file kill rates
+
+- Registry SHA-256 and audit of families, aliases, rejected variants and stopping reasons — {{TARGET_REGISTRY_SHA256}} / {{TARGET_POOL_AUDIT}}
+- Distinct generated non-baselines (goal 20+), WA / TLE hypotheses, evidence for gaps — {{GENERATED_COUNT}} / {{WA_HYPOTHESES}} / {{TLE_HYPOTHESES}} / {{SHORTFALL_EVIDENCE}}
+
+| Test ID | Subtask / slot | K / full N | Rate | WA / TLE / other failures | Surviving IDs | Status | Bound, proof and search evidence if below 95% |
+|---|---|---|---|---|---|---|---|
+| {{PER_TEST_KILL_ROWS}} |
+
+- By subtask and overall, show weakest IDs, total files, files reaching 95%, universal files and exceptions — {{PER_FILE_KILL_SUMMARY}}
+- Repeat-run evidence for timeouts and official limits — {{TLE_EVIDENCE}}
+- Independent per-file verification (use exact counts) — {{PER_FILE_KILL_GATE}}
 
 ## Answer distribution & Output statistics
 

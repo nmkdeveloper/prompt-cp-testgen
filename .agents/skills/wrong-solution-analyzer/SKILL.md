@@ -6,7 +6,9 @@ description: Executes supplied wrong solutions and meaningful mutants, measures 
 
 Compile and run every supplied wrong solution, generate meaningful problem-specific mutants and execute constant/cheap-heuristic baselines. Use MAX by default; AUTO is explicit opt-in only. Follow `docs/DIFFICULTY_MODES.md` and `docs/MAX_QUALITY_GATE.md` from the repository root.
 
-In MAX, require 100% executed final non-sample suite kill coverage of registered meaningful wrong targets, including supplied code, generated mutants, constant and cheap-heuristic baselines, plus a final MAX-scale killer for every MAX-exposable defect. Use actual checker/scorer and problem limits; partial-scoring targets must lose full score. Report the complete verdict matrix, killed/total, survivors and MAX-only coverage. A compile error, skipped run or infrastructure failure is not a kill. Any unresolved survivor blocks PASS. Enforce `docs/MAX_QUALITY_GATE.md`.
+In MAX, generate as many distinct, realistic WA/TLE programs as feasible (aim for 20+ beyond supplied code and baselines, justify shortfalls). Freeze the deduplicated registry. On **each non-sample scored file**, require at least 95% of all registered targets to fail and seek 100%. Regenerate weak files unless a verified upper bound proves 95% impossible. Separately require 100% final-suite coverage and a MAX-scale kill for each MAX-exposable defect. Verify actual verdicts and score loss under official limits. Missing evidence or a suite survivor blocks PASS. Follow `docs/MAX_QUALITY_GATE.md`.
+
+Map plausible wrong algorithms, near-correct variants and genuine complexity bottlenecks by family. Include several independent WA and TLE approaches when possible. Verify slow variants on small inputs. Reject cosmetic duplicates, sleeps, forced crashes and malformed-output padding. Log original sources, aliases, hypotheses, discarded variants and any gaps in `target_pool_audit`. Reconfirm TLE under identical judge limits with a passing reference.
 
 Record for each solution:
 - passed/failed test counts
@@ -14,7 +16,7 @@ Record for each solution:
 - suspected bug class
 - killer tests
 
-Any registered MAX survivor or unresolved target triggers regeneration; no PASS until the final gate is verified.
+Record the complete target-by-file table. For each file report distinct failures / full pool, exact threshold result, survivors and observed WA/TLE counts. Feed every survivor back into construction. Any registered MAX suite survivor or unresolved target triggers regeneration; no PASS until the final gate is verified.
 
 
 ## Execution constraints

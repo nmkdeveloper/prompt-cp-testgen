@@ -29,7 +29,7 @@ Prefer supplied AC/official/reference code, but verify it against brute on a saf
 
 ## Phase 5 — Solution/Weakness Analysis
 
-Identify intended complexity, intermediate capability classes and likely wrong-solution patterns.
+Identify intended and partial algorithms. Use `MAX` by default and `AUTO` only on explicit request. Generate a broad WA/TLE pool, compile supplied and generated targets, verify slow approaches on small inputs and log defect hypotheses, aliases and exclusions. In MAX aim for 20+ distinct generated non-baseline approaches, continue while useful and justify shortfalls.
 
 ## Phase 6 — Dynamic Subtasks
 
@@ -37,7 +37,7 @@ Create a problem-specific number of meaningful subtasks. Prefer nested ladders w
 
 ## Phase 7 — Candidate Generation
 
-Generate a large candidate pool using reproducible C++ testlib generators where applicable. Validate every candidate.
+Freeze the target registry and its hash. Generate a large candidate pool using reproducible C++ testlib generators where applicable. Validate every candidate.
 
 ## Phase 8 — Oracle Verification
 
@@ -45,15 +45,15 @@ For brute-eligible candidates: validator → brute → verified reference → co
 
 ## Phase 9 — Wrong-Solution Attack
 
-Use `MAX` by default; use `AUTO` only on an explicit user request for AUTO/mixed-size generation.
-
-Run provided wrong solutions and generate/run meaningful problem-specific mutants serially. In MAX mode, require an executed final non-sample suite kill rate of 100% for all registered meaningful supplied/generated wrong targets (including constant/cheap-heuristic baselines), plus a MAX-scale killer for each MAX-exposable defect. Every survivor or missing result blocks PASS. Use actual checker verdicts and official scoring; prefer universal killers, otherwise a distributed hitting set. Enforce `docs/MAX_QUALITY_GATE.md`.
+Execute all targets serially with official limits and the checker/scorer. In MAX, rank candidates by distinct failures against the frozen pool, seek 100% on each file and attack remaining survivors per `docs/DISTRIBUTED_KILLER_TESTS.md`. Repeat earlier phases if the registry changes.
 
 ## Phase 10 — Benchmark
 
 Run contestant/reference/mutant benchmarks serially under the problem statement's per-test time and memory limits (fallback 1 second when unspecified). Keep internal helper tools under the separate 1-second / 1-GiB protected policy.
 
 ## Phase 11 — Final Selection & Output Statistics
+
+In MAX, verify each non-sample file against the full pool (95% minimum, seek 100%). Regenerate below threshold unless a lower ceiling is proven. Independently require 100% suite coverage and all MAX-scale kills. Record the final per-file counts, survivors and evidence under `docs/MAX_QUALITY_GATE.md`.
 
 Select tests by scoring-policy precedence. If `TEST_LEVEL_FIXED` exists, create exactly the stated number of scored tests, preserve explicit row order/parameters, apply per-test points/time/formula, and never add samples or special/MAX cases outside fixed slots. Otherwise allocate by subtask percentage (1% = 1 test on a 100-test baseline), keep samples first and cover essential families inside each budget. See `docs/TEST_LEVEL_SCORING.md`.
 Audit every generated non-sample output file by logical answer: expected/observed count, histogram, distinct values, dominant share, numeric spread or YES/NO counts. If t >= 2 independent YES/NO answers can legally coexist, reject all-YES/all-NO files and regenerate from generator source; for t >= 10 require each outcome to be 10%-90% when attainable. For t=1 audit across files. No blanket boolean exception; preserve samples and evidenced mandatory special/domain exceptions. Enforce `docs/MAX_QUALITY_GATE.md` for anti-O(1) baselines and regeneration. Re-run the final verdict matrix after each regeneration; do not advance with an unresolved MAX gate.

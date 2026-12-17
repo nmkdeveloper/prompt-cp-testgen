@@ -2,69 +2,40 @@
 
 ## Goal
 
-The final test suite must contain specialized tests that cause known wrong solutions to receive a non-AC verdict while the verified intended/reference solution receives AC.
-
-Accepted wrong-solution outcomes:
-
-- WA
-- TLE
-- RE
+Build files that the verified reference passes and as many realistic wrong or slow programs as possible fail. Count confirmed WA, TLE, RE, MLE, other genuine contestant failures and official loss of credit.
 
 ## Distribution rule
 
-Do not put all killer tests in one contiguous block such as at the end of the test set.
-
-Instead:
-
-- distribute killers across different subtasks;
-- place some killers among small/medium tests;
-- place some among structural/adversarial tests;
-- preserve sample-first ordering;
-- preserve the max-boundary tests at the end of every subtask.
-
-The final selection algorithm should treat killer tests as hard constraints on the final test set, not merely as an optional category.
+- Distribute killers throughout the suite and across relevant subtasks.
+- Include structural traps and target required small and special cases within their legal domains.
+- Preserve fixed scoring slots, ordinary sample-first ordering and applicable max-boundary endings.
 
 ## Per-wrong-solution requirement
 
-In MAX mode, require an executed final non-sample suite kill rate of 100% for all registered meaningful supplied/generated wrong targets (including constant/cheap-heuristic baselines), plus a MAX-scale killer for each MAX-exposable defect. Every survivor or missing result blocks PASS. Use actual checker verdicts and official scoring; prefer universal killers, otherwise a distributed hitting set. Enforce `docs/MAX_QUALITY_GATE.md`.
-
-A useful killer satisfies:
-
-```text
-verified reference → AC
-wrong solution → WA/TLE/RE
-```
-
-The exact wrong verdict should be recorded when deterministic.
+In MAX, defeat every distinct registered target on the final scored non-sample suite. Include supplied programs, generated variants and cheap baselines. Require a MAX-scale kill for each MAX-exposable defect. A suite survivor or missing verdict blocks PASS.
 
 ## Universal killers
 
-Search for inputs on which:
+A universal file defeats every target with the verified reference passing. In MAX, require at least 95% on each scored non-sample file whenever possible, and prefer 100%. The [MAX quality gate](MAX_QUALITY_GATE.md) defines the fixed denominator and evidence required for exceptions. Independently cover every target somewhere in the suite.
 
-```text
-reference → AC
-W01 → non-AC
-W02 → non-AC
-W03 → non-AC
-...
-```
+## Survivor-guided generation
 
-These are valuable because one test can eliminate many wrong solutions.
-
-Do not require a universal killer to exist. If none exists, construct a distributed hitting set covering 100% of registered meaningful targets in MAX.
+1. Freeze the diverse WA/TLE pool before ranking. For each slot, generate different legal shapes, run the validator and verified oracle, check output diversity, then execute the full pool serially. Store the set of failing IDs for each candidate.
+2. Start with high-coverage candidates. Inspect every surviving implementation. Derive a counterexample from its assumptions or a worst-case input for its expensive path. Vary seeds, ordering, ties, value extremes, repeated operations and structural parameters as appropriate.
+3. When the format allows multiple cases, combine complementary triggers within one file under all total-size bounds. For a single instance, embed compatible structures or vary the construction to activate several defects at once. Keep the slot's effective maximum whenever possible. Regenerate from source and run the combined input from scratch. Failures on separate inputs do not establish a combined verdict.
+4. Prioritize replacements for the weakest files. Preserve validity, required coverage, diversity, scoring and every unique suite/MAX-scale kill. Try coordinated swaps or regenerate when a replacement would lose one. Among feasible selections, maximize the weakest file's kill count, then the number of universal files, then total kills and structural variety. Avoid duplicate inputs.
+5. Repeat for remaining survivors even above 95%. Log comparisons, seeds, gains, constraints and stopping reasons. Recheck the complete final matrix after selection or replacement. A plateau alone cannot waive the 95% requirement.
 
 ## Hitting-set objective
 
-A final set of killer tests should cover all meaningful wrong solutions with as few redundant tests as practical.
+Use a hitting set for residual coverage after enforcing the per-file gate. For example, let every file below also kill the same 132 targets. The list shows the additional kills among eight remaining targets, so even the weakest file kills 133/140 (95%).
 
-Example:
-
-```text
-T17 → kills W01 W04 W07
-T29 → kills W02 W03
-T44 → kills W05 W07 W08
-T63 → kills W06
-```
+| File | Additional targets killed | Total failures |
+|---|---|---|
+| T17 | W01, W04, W07 | 135/140 |
+| T29 | W02, W03 | 134/140 |
+| T44 | W05, W07, W08 | 135/140 |
+| T63 | W06 | 133/140 |
 
 ## Never prove by inspection
 

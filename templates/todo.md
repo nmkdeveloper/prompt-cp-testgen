@@ -3,18 +3,18 @@
 - [ ] Phase 0: Input Discovery & Classification
 - [ ] Phase 1: Problem Statement Reconstruction (`problem.md`)
 - [ ] Phase 2: Toolchain Preflight & Portable Fallback (`g++`, `python`)
-- [ ] Phase 3: Native Protected Runner Generation (1000ms / 1GB RAM / Watchdog)
+- [ ] Phase 3: Native protected runner with official contestant limits, separate helper limits and process-tree watchdog
 - [ ] Phase 4: Reference Verification & Safe Brute Force Oracle Domain
-- [ ] Phase 5: Solution Analysis & Algorithmic Capability Boundaries
-- [ ] Phase 6: MAX-by-default difficulty selection (AUTO only if explicit), dynamic subtasks and max-limit audit
-- [ ] Phase 7: Candidate Test Generation & Validation Pool
+- [ ] Phase 5: Select MAX unless AUTO explicitly requested. Map algorithms and generate a diverse WA/TLE pool (MAX goal 20+ distinct non-baselines, justify any gaps)
+- [ ] Phase 6: Design dynamic subtasks and audit legal maxima
+- [ ] Phase 7: Freeze and hash the deduplicated registry, generate and validate candidates
 - [ ] Phase 8: Oracle Differential Verification (Brute vs Reference)
-- [ ] Phase 9: Register and execute wrong targets / baselines; distributed MAX-scale killers
+- [ ] Phase 9: Execute the frozen pool, rank candidate files and combine compatible attacks
 - [ ] Phase 10: Benchmark & Performance Sensitivity Profiling
-- [ ] Phase 11: Scoring-aware final selection, per-file output statistics, anti-O(1) audit and 100% MAX kill matrix; regenerate until all applicable gates pass
+- [ ] Phase 11: Verify scoring, output diversity and baselines. In MAX seek 100% per non-sample file, regenerate below 95% unless proven impossible, require 100% suite coverage and MAX-scale kills
 - [ ] Phase 12: Strict Formatting & Whitespace Audit (test files, Markdown, standard LaTeX)
 - [ ] Phase 13: Dual Packaging & Export to outputs/<problem-id>/ (Polygon + Themis ZIPs)
-- [ ] Phase 14: Independent final output/kill evidence, offline package verification and archive-level ZIP audit
+- [ ] Phase 14: Independently recompute per-file and suite results, audit exceptions and verify both archives
 - [ ] Phase 15: Export Canonical Statement Markdown (after both ZIPs pass verification)
 - [ ] Phase 16: Final Execution Report Generation (`report.md`)
 

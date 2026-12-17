@@ -11,14 +11,14 @@ Use the full pipeline in `../../../docs/WORKFLOW.md` and enforce `../../../AGENT
 - Serial only. Never run multiple test-engineering tasks concurrently.
 - Do not rely on generic pre-written runtime source. Generate the required code for the actual OS/toolchain.
 - Prefer C++20, then C++17.
-- Protected child execution: 1024 MiB, 1000 ms wall, 1000 ms CPU where reliable; kill the full process tree on violation.
+- Use official per-test time and memory limits for solutions, references and mutants (fallback 1000 ms and 1 GiB when unspecified). Apply separate protected helper limits per `config/execution-limits.yaml`. Kill the full process tree on violation.
 - Testlib C++ include must be `#include <testlib.h>`.
 
 ## Mandatory quality policy
 
 Use MAX by default; AUTO is explicit opt-in only. Follow `docs/DIFFICULTY_MODES.md` and `docs/MAX_QUALITY_GATE.md` from the repository root.
 
-In MAX, require 100% executed final non-sample suite kill coverage of registered meaningful wrong targets, including supplied code, generated mutants, constant and cheap-heuristic baselines, plus a final MAX-scale killer for every MAX-exposable defect. Use actual checker/scorer and problem limits; partial-scoring targets must lose full score. Report the complete verdict matrix, killed/total, survivors and MAX-only coverage. A compile error, skipped run or infrastructure failure is not a kill. Any unresolved survivor blocks PASS. Enforce `docs/MAX_QUALITY_GATE.md`.
+In MAX, generate as many distinct, realistic WA/TLE programs as feasible (aim for 20+ beyond supplied code and baselines, justify shortfalls). Freeze the deduplicated registry. On **each non-sample scored file**, require at least 95% of all registered targets to fail and seek 100%. Regenerate weak files unless a verified upper bound proves 95% impossible. Separately require 100% final-suite coverage and a MAX-scale kill for each MAX-exposable defect. Verify actual verdicts and score loss under official limits. Missing evidence or a suite survivor blocks PASS. Follow `docs/MAX_QUALITY_GATE.md`.
 
 ## Required order
 1. Discover every input file and classify its role. Immediately create the dedicated working directory `work/<problem-id>/` (where `<problem-id>` is the problem code/short name) and initialize `work/<problem-id>/todo.md`.
@@ -27,16 +27,16 @@ In MAX, require 100% executed final non-sample suite kill coverage of registered
 4. Preserve all original samples exactly; detect TEST_LEVEL_FIXED before allocating scored samples.
 5. Resolve canonical filenames when unspecified.
 6. Detect OS, architecture, compiler, C++ standard, process/resource facilities, testlib availability, and run a host micro-benchmark to estimate FLOPS/performance for generator hard limit calibration.
-7. Generate the minimal native C++ toolchain required for the problem inside `work/<problem-id>/`, including a protected runner enforcing 1000 ms for solutions/mutants and the calibrated hard limit for generators, with an active runaway auto-break watchdog.
+7. Generate the minimal native C++ toolchain required for the problem inside `work/<problem-id>/`, including a protected runner enforcing official slot limits for solutions/mutants and the calibrated hard limit for generators, with an active runaway auto-break watchdog.
 8. Verify any supplied AC/official/reference code before trusting or reusing it.
 9. Determine the safe brute domain and run differential checks serially.
-10. Analyze intended, partial and wrong solution classes.
+10. Analyze intended, partial and wrong solution classes. Build a diverse registry per `wrong-solution-analyzer` and freeze it before ranking.
 11. Resolve difficulty (MAX unless explicit AUTO), scoring mode and dynamic subtasks; calculate effective maxima for each slot/subtask.
 12. Design problem-specific test families.
 13. Generate a large candidate pool with reproducible provenance.
 14. Validate candidates and run brute/reference/wrong-solution checks serially.
 15. Benchmark performance-sensitive structures under the same protected limits.
-16. Generate targeted counterexamples for meaningful survivors.
+16. Combine targeted counterexamples for file survivors per `docs/DISTRIBUTED_KILLER_TESTS.md`. Confirm TLE by rerunning at the official limit.
 17. Select final tests within the active scoring contract. Follow the scoring policy in `docs/TEST_LEVEL_SCORING.md`: exact official scored count/order/matrix and matching sample slots in TEST_LEVEL_FIXED; otherwise percentage allocation (1% = 1 test on a 100-test baseline), samples first. Do not independently force multiples of 10.
 18. Audit each final generated non-sample output by logical answer count, histogram, distinct count, dominant share, numeric spread or YES/NO counts, plus suite/subtask totals. Reject all-YES/all-NO multi-answer files when both outcomes can legally coexist; for t >= 10 require 10%-90% of each when attainable. Audit t=1 across files. Record evidenced mandatory special/domain exceptions only, never blanket boolean exemptions. Fix generator source and regenerate; never edit answers. Enforce `docs/MAX_QUALITY_GATE.md`. Re-run the complete final target matrix after every replacement.
 19. Re-run final validation and produce incremental logs/final report at `work/<problem-id>/report.md`.
@@ -57,7 +57,7 @@ Do not include a generic runner implementation from the bundle.
 - Never modify original sample input/output.
 - Never manually edit generated `.in/.out`.
 - If generated data is wrong, fix source and regenerate.
-- Active runaway auto-break with hard time limits: strict 1000 ms limit for solutions and mutants, calibrated hard limit from host FLOPS benchmark for generators and tooling; actively interrupt runaway code (infinite loops `while(true)`, infinite recursion) past the hard limit and forcefully kill the entire process tree.
+- Active runaway auto-break with hard time limits: official per-test limits for solutions and mutants, separate protected limits for helpers and calibrated heavy generators. Actively interrupt runaway code (infinite loops `while(true)`, infinite recursion) past the hard limit and forcefully kill the entire process tree.
 - Strict I/O whitespace compliance: all test inputs and outputs (`tests/01`..`tests/NN`, `tests/01.a`..`tests/NN.a`, `.inp`, `.out`) must adhere strictly to statement specifications with zero trailing spaces, no redundant blank lines, and exactly one terminating newline at EOF.
 - LaTeX math subscript escaping (`$s\_1$` mandatory): all subscripts in math expressions must escape underscores with backslash (`$s\_1$`, `$a\_i$`, `$dp\_{i, j}$`) to avoid Markdown parser italic corruption.
 
@@ -137,8 +137,8 @@ For each meaningful wrong solution:
 1. Analyze its failure condition.
 2. Construct a specialized counterexample.
 3. Verify the reference solution gets AC.
-4. Verify the wrong solution gets a non-AC result: WA, TLE, or RE.
-5. Prefer tests that distinguish multiple wrong solutions simultaneously.
+4. Verify the wrong solution gets a non-AC result: WA, TLE, RE, MLE or official loss of credit.
+5. Count distinct failures over the full registry for each file. Improve the weakest files first and recheck every affected verdict.
 6. Scatter selected killer tests throughout the final suite rather than clustering them.
 
 Attempt to construct universal-killer tests on which all known wrong solutions are non-AC while the verified reference is AC. If this is not possible, use a distributed hitting set; in MAX it must cover 100% of registered meaningful targets with executed final evidence.

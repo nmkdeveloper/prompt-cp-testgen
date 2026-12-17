@@ -90,7 +90,7 @@ Think of candidate selection as a set-cover problem over:
 - answer diversity
 - redundancy reduction
 
-Correctness is a hard constraint, not a score bonus. In MAX mode, require an executed final non-sample suite kill rate of 100% for all registered meaningful supplied/generated wrong targets (including constant/cheap-heuristic baselines), plus a MAX-scale killer for each MAX-exposable defect. Every survivor or missing result blocks PASS. Use actual checker verdicts and official scoring; prefer universal killers, otherwise a distributed hitting set. Enforce `docs/MAX_QUALITY_GATE.md`.
+Correctness is a hard constraint, not a score bonus. In MAX, generate as many distinct, realistic WA/TLE programs as feasible (aim for 20+ beyond supplied code and baselines, justify shortfalls). Freeze the deduplicated registry. On **each non-sample scored file**, require at least 95% of all registered targets to fail and seek 100%. Regenerate weak files unless a verified upper bound proves 95% impossible. Separately require 100% final-suite coverage and a MAX-scale kill for each MAX-exposable defect. Verify actual verdicts and score loss under official limits. Missing evidence or a suite survivor blocks PASS. Follow `docs/MAX_QUALITY_GATE.md`. Optimize the weakest file first, then universal kills, using [survivor-guided generation](DISTRIBUTED_KILLER_TESTS.md).
 
 
 ## Requested difficulty mode

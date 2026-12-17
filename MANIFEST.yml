@@ -46,6 +46,14 @@ policy_changes:
   auto_requires_explicit_request: true
   max_quality_gate: docs/MAX_QUALITY_GATE.md
   max_required_wrong_target_kill_rate_percent: 100
+  max_generated_nonbaseline_target_goal: 20
+  max_target_pool_shortfall_evidence_required: true
+  max_per_file_kill_rate_min_percent: 95
+  max_per_file_kill_rate_goal_percent: 100
+  max_per_file_scope: every_non_sample_scored_file
+  max_per_file_denominator: all_distinct_registered_targets
+  max_per_file_exception_requires_proven_upper_bound: true
+  max_killer_selection: docs/DISTRIBUTED_KILLER_TESTS.md
   max_scale_kill_evidence_required: true
   per_file_output_statistics_required: true
   reject_homogeneous_binary_when_mix_legal: true

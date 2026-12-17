@@ -138,17 +138,44 @@
         "properties": {
           "layers": {
             "required": [
-              "max_kill_gate"
+              "max_kill_gate",
+              "per_file_kill_gate"
             ],
             "properties": {
               "max_kill_gate": {
                 "properties": {
                   "status": {
                     "const": "PASS"
+                  },
+                  "evidence": {
+                    "minItems": 1,
+                    "items": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    }
                   }
                 },
                 "required": [
-                  "status"
+                  "status",
+                  "evidence"
+                ]
+              },
+              "per_file_kill_gate": {
+                "properties": {
+                  "status": {
+                    "const": "PASS"
+                  },
+                  "evidence": {
+                    "minItems": 1,
+                    "items": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    }
+                  }
+                },
+                "required": [
+                  "status",
+                  "evidence"
                 ]
               }
             }

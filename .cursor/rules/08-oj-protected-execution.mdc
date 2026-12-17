@@ -6,8 +6,7 @@ alwaysApply: true
 
 - The agent must generate the protected runner for the detected host.
 - Do not use a bundled generic runner implementation.
-- Limit protected child executions to 1024 MiB RAM.
-- Hard time limits: solutions and mutants have a strict 1000 ms limit; generators and tooling code have an enforced calibrated hard limit derived from a host FLOPS benchmark.
+- Use official per-test time and memory limits for solutions, references and mutants (fallback 1000 ms and 1 GiB when unspecified). Apply separate protected helper limits per `config/execution-limits.yaml`. Reproduce timeouts under the same limits before counting a TLE.
 - Active runaway auto-break: detect and break infinite loops (`while(true)`), infinite recursion, and hanging tasks past their hard time limit.
 - Kill the complete process tree (parent and all descendant tasks) on any limit violation or runaway break.
 - Do not leave timed-out or runaway children running.

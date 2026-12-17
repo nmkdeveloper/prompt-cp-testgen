@@ -534,10 +534,208 @@
             "FAIL",
             "UNRESOLVED"
           ]
+        },
+        "target_registry_sha256": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        },
+        "target_pool_audit": {
+          "type": "object",
+          "required": [
+            "generated_count",
+            "wa_hypothesis_count",
+            "tle_hypothesis_count",
+            "coverage_evidence"
+          ],
+          "properties": {
+            "generated_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "wa_hypothesis_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "tle_hypothesis_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "coverage_evidence": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "shortfall_evidence": {
+              "type": "string",
+              "pattern": "\\S"
+            }
+          },
+          "description": "Distinct generated non-baseline programs by primary defect. Document attempted families, near-duplicates, exclusions and why expansion stopped.",
+          "allOf": [
+            {
+              "if": {
+                "anyOf": [
+                  {
+                    "properties": {
+                      "generated_count": {
+                        "maximum": 19
+                      }
+                    }
+                  },
+                  {
+                    "properties": {
+                      "wa_hypothesis_count": {
+                        "const": 0
+                      }
+                    }
+                  },
+                  {
+                    "properties": {
+                      "tle_hypothesis_count": {
+                        "const": 0
+                      }
+                    }
+                  }
+                ]
+              },
+              "then": {
+                "required": [
+                  "shortfall_evidence"
+                ]
+              }
+            }
+          ]
+        },
+        "per_test_kill_statistics": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "test_id",
+              "target_count",
+              "killed_count",
+              "kill_rate_percent",
+              "survivor_ids",
+              "status"
+            ],
+            "properties": {
+              "test_id": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "target_count": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "killed_count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "kill_rate_percent": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "survivor_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "uniqueItems": true
+              },
+              "status": {
+                "enum": [
+                  "PASS",
+                  "EXCEPTION",
+                  "REJECT",
+                  "UNRESOLVED"
+                ]
+              },
+              "upper_bound_kills": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "bound_proof": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "search_evidence": {
+                "type": "string",
+                "pattern": "\\S"
+              }
+            },
+            "description": "Exactly one row per non-sample scored file. Verify counts and survivor IDs against the frozen registry and final verdicts. Use 100*K >= 95*N before rounding. A lower exception requires K <= U and 100*U < 95*N.",
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "status": {
+                      "const": "PASS"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "kill_rate_percent": {
+                      "minimum": 95
+                    },
+                    "killed_count": {
+                      "minimum": 1
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "status": {
+                      "const": "EXCEPTION"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "upper_bound_kills",
+                    "bound_proof",
+                    "search_evidence"
+                  ],
+                  "properties": {
+                    "kill_rate_percent": {
+                      "exclusiveMaximum": 95
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kill_rate_percent": {
+                      "const": 100
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "survivor_ids": {
+                      "maxItems": 0
+                    }
+                  }
+                },
+                "else": {
+                  "properties": {
+                    "survivor_ids": {
+                      "minItems": 1
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "uniqueItems": true
         }
       },
       "additionalProperties": true,
-      "description": "Semantic verifier must check arithmetic, equality of killed and target counts, MAX coverage, complete test ID coverage, hashes, histogram totals and actual checker/scorer results; JSON Schema alone is insufficient."
+      "description": "Independently verify the target pool, registry hash, all file rates and exception proofs, equality of suite killed and target counts, MAX coverage, complete test IDs, hashes, histogram totals and actual checker/scorer results."
     }
   },
   "additionalProperties": true,
@@ -628,7 +826,10 @@
               "max_survivor_ids",
               "target_registry_path",
               "verdict_matrix_path",
-              "verdict_matrix_sha256"
+              "verdict_matrix_sha256",
+              "target_registry_sha256",
+              "target_pool_audit",
+              "per_test_kill_statistics"
             ],
             "properties": {
               "target_count": {
@@ -645,6 +846,22 @@
               },
               "max_survivor_ids": {
                 "maxItems": 0
+              },
+              "killed_count": {
+                "minimum": 1
+              },
+              "per_test_kill_statistics": {
+                "minItems": 1,
+                "items": {
+                  "properties": {
+                    "status": {
+                      "enum": [
+                        "PASS",
+                        "EXCEPTION"
+                      ]
+                    }
+                  }
+                }
               }
             }
           }

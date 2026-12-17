@@ -22,26 +22,26 @@ Never manually edit generated test data. Fix the generator and regenerate instea
 
 ## Execution constraints
 
-Run this skill as part of a single-agent, strictly serial workflow. Do not spawn subagents and do not execute multiple OJ tasks concurrently. All code, generator sources, binaries, and test artifacts must be located strictly inside `work/<problem-id>/`. Any executable work must use the agent-generated, OS-adapted protected toolchain with 1 GiB RAM and enforced hard time limits (solutions/mutants: statement-defined limits, fallback 1000 ms; generators: calibrated hard limit derived from a host FLOPS benchmark). Prefer C++ for executable components.
+Run this skill as part of a single-agent, strictly serial workflow. Do not spawn subagents and do not execute multiple OJ tasks concurrently. All code, generator sources, binaries, and test artifacts must be located strictly inside `work/<problem-id>/`. Any executable work must use the agent-generated, OS-adapted protected toolchain with statement-defined solution and mutant limits (fallback 1000 ms and 1 GiB) and a separately calibrated generator limit. Prefer C++ for executable components.
 
 
 ## Specialized and distributed killer tests
 
 Do not reserve one contiguous range of final test IDs solely for wrong-solution killers.
 
-Killer tests must be distributed across the final suite and, where possible, embedded within the relevant subtask regions. Preserve the rule that each subtask ends with multiple max-boundary tests; therefore killer tests should be placed in earlier/middle positions or in non-boundary positions inside the same subtask whenever possible.
+Distribute killers throughout the suite and relevant subtasks. Combine traps and performance stresses in the same file, including max-boundary files, where legal. Preserve fixed slots and all required boundary positions.
 
-In MAX, require 100% executed final non-sample suite kill coverage of registered meaningful wrong targets, including supplied code, generated mutants, constant and cheap-heuristic baselines, plus a final MAX-scale killer for every MAX-exposable defect. Use actual checker/scorer and problem limits; partial-scoring targets must lose full score. Report the complete verdict matrix, killed/total, survivors and MAX-only coverage. A compile error, skipped run or infrastructure failure is not a kill. Any unresolved survivor blocks PASS. Enforce `docs/MAX_QUALITY_GATE.md`.
+In MAX, generate as many distinct, realistic WA/TLE programs as feasible (aim for 20+ beyond supplied code and baselines, justify shortfalls). Freeze the deduplicated registry. On **each non-sample scored file**, require at least 95% of all registered targets to fail and seek 100%. Regenerate weak files unless a verified upper bound proves 95% impossible. Separately require 100% final-suite coverage and a MAX-scale kill for each MAX-exposable defect. Verify actual verdicts and score loss under official limits. Missing evidence or a suite survivor blocks PASS. Follow `docs/MAX_QUALITY_GATE.md`.
 
 For every meaningful wrong solution, create an executed counterexample that causes one of:
 
 - WA
 - TLE
-- RE
+- RE, MLE or other verified failure, including official score loss
 
 while the verified reference solution receives AC under the protected execution contract.
 
-Whenever possible, search for universal-killer inputs that defeat all known wrong solutions on one input. If no universal killer exists, create a distributed hitting set covering every registered target in MAX.
+Follow `docs/DISTRIBUTED_KILLER_TESTS.md`. Re-execute every target on merged inputs before counting any kill.
 
 A test counts as a killer only after execution confirms the required verdicts. Do not infer verdicts without running the programs.
 

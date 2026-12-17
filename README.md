@@ -2,10 +2,10 @@
 
 A specification-first, autonomous competitive-programming test-engineering skill bundle for Antigravity and Cursor. It reconstructs problems from PDFs/images/files, verifies supplied solutions, designs dynamic subtasks, generates and audits tests, benchmarks code, and produces verified Polygon and Themis packages plus a standalone statement Markdown.
 
-## v2.9.0 — MAX by default, 100% measured wrong-target coverage and per-file output audit
+## v2.9.0 — MAX by default, 95–100% per file and 100% suite coverage
 
 - Use `MAX` by default; use `AUTO` only on an explicit user request for AUTO/mixed-size generation.
-- In MAX mode, require an executed final non-sample suite kill rate of 100% for all registered meaningful supplied/generated wrong targets (including constant/cheap-heuristic baselines), plus a MAX-scale killer for each MAX-exposable defect. Every survivor or missing result blocks PASS. Use actual checker verdicts and official scoring; prefer universal killers, otherwise a distributed hitting set. Enforce `docs/MAX_QUALITY_GATE.md`.
+- In MAX, generate as many distinct, realistic WA/TLE programs as feasible (aim for 20+ beyond supplied code and baselines, justify shortfalls). Freeze the deduplicated registry. On **each non-sample scored file**, require at least 95% of all registered targets to fail and seek 100%. Regenerate weak files unless a verified upper bound proves 95% impossible. Separately require 100% final-suite coverage and a MAX-scale kill for each MAX-exposable defect. Verify actual verdicts and score loss under official limits. Missing evidence or a suite survivor blocks PASS. Follow `docs/MAX_QUALITY_GATE.md`.
 - Audit every generated non-sample output file by logical answer: expected/observed count, histogram, distinct values, dominant share, numeric spread or YES/NO counts. If t >= 2 independent YES/NO answers can legally coexist, reject all-YES/all-NO files and regenerate from generator source; for t >= 10 require each outcome to be 10%-90% when attainable. For t=1 audit across files. No blanket boolean exception; preserve samples and evidenced mandatory special/domain exceptions. Enforce `docs/MAX_QUALITY_GATE.md` for anti-O(1) baselines and regeneration.
 - Full policy: [MAX quality gate](docs/MAX_QUALITY_GATE.md). The bundle generates problem-specific runtime tools; the guarantee is over executed registered targets, not all conceivable wrong code.
 
@@ -244,7 +244,9 @@ In addition to the Polygon package, the agent generates a companion Themis packa
 
 ## Specialized killer tests
 
-In MAX mode, require an executed final non-sample suite kill rate of 100% for all registered meaningful supplied/generated wrong targets (including constant/cheap-heuristic baselines), plus a MAX-scale killer for each MAX-exposable defect. Every survivor or missing result blocks PASS. Use actual checker verdicts and official scoring; prefer universal killers, otherwise a distributed hitting set. Enforce `docs/MAX_QUALITY_GATE.md`. Distribute killers across subtasks and the final suite, preserving official scored slots.
+Use a common pool of supplied programs, generated approaches and baselines. With 40 distinct targets, 38 confirmed failures on **one file** meet the 95% threshold. Search for a legal input that defeats all 40. A second file that defeats the same 38 still leaves two suite survivors. Conversely, complementary weak files can defeat everyone across the suite and still fail the per-file check.
+
+Use [survivor-guided generation](docs/DISTRIBUTED_KILLER_TESTS.md) and report exact fractions, surviving IDs, verified exceptions and whole-suite results separately. Distribute killers across subtasks and the final suite, preserving official scored slots.
 
 
 ## Offline package verification (mandatory)

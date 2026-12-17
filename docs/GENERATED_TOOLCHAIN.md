@@ -12,7 +12,7 @@ For problem-specific executable code, the preferred implementation language is C
 
 - reference/solution code
 - brute-force code
-- wrong-solution mutants when generated
+- problem-specific WA/TLE implementations, baselines and a complete verdict matrix as defined in `docs/MAX_QUALITY_GATE.md`
 - generators
 - validators
 - custom checkers

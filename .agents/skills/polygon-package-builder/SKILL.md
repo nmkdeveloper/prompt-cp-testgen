@@ -18,7 +18,7 @@ Run the offline-package-verifier after staging and again after ZIP creation for 
 
 ## Execution constraints
 
-Run this skill as part of a single-agent, strictly serial workflow. Do not spawn subagents and do not execute multiple OJ tasks concurrently. Any executable work must use the agent-generated, OS-adapted protected toolchain with 1 GiB RAM and 1 second limits. Prefer C++ for executable components.
+Run this skill as part of a single-agent, strictly serial workflow. Do not spawn subagents and do not execute multiple OJ tasks concurrently. Any executable work must use the agent-generated, OS-adapted protected toolchain with separate helper and official contestant limits per `config/execution-limits.yaml`. Prefer C++ for executable components.
 
 
 ## FuraOJ golden-template mode

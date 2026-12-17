@@ -77,7 +77,9 @@ Before declaring a Polygon package successful, the agent must check every applic
 - [ ] Supplied AC/reference code was verified before reuse.
 - [ ] Brute/reference agreement was checked on the safe brute domain.
 - [ ] Wrong solutions were run serially.
-- [ ] In MAX mode, require an executed final non-sample suite kill rate of 100% for all registered meaningful supplied/generated wrong targets (including constant/cheap-heuristic baselines), plus a MAX-scale killer for each MAX-exposable defect. Every survivor or missing result blocks PASS. Use actual checker verdicts and official scoring; prefer universal killers, otherwise a distributed hitting set. Enforce `docs/MAX_QUALITY_GATE.md`.
+- [ ] MAX pool includes supplied targets, baselines and as many distinct realistic WA/TLE programs as feasible. Verify the 20+ generation goal or shortfall evidence, family coverage, deduplication and frozen hash.
+- [ ] Every non-sample scored file uses the full registry. Confirm `100 * killed >= 95 * total`, search for 100% and verify any lower ceiling with evidence. Repeat TLEs under official limits.
+- [ ] Independently verify 100% MAX suite coverage, MAX-scale kills and actual score loss under official scoring.
 - [ ] Final verdict matrix, source/input hashes, killed/total, MAX-only coverage, per-target survivors and regeneration history recorded; no unverified/compile-only kills.
 - [ ] Reference passes all final tests.
 - [ ] Benchmark/stress behavior was checked.
@@ -91,8 +93,8 @@ Before declaring a Polygon package successful, the agent must check every applic
 
 ## Execution safety
 
-- [ ] 1 GiB RAM limit configured.
-- [ ] 1 second wall limit configured.
+- [ ] Official per-test limits used for solutions, reference and wrong targets (fallback 1000 ms and 1 GiB).
+- [ ] Helper limits configured independently.
 - [ ] CPU limit enforced where reliable.
 - [ ] Process tree is killed on violation.
 - [ ] No background test process survives.

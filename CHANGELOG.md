@@ -2,6 +2,7 @@
 
 ## v2.9.0
 
+- Expand the distinct WA/TLE pool (20+ generated approaches where feasible). Require 95% per non-sample scored file in MAX, seek 100%, and independently verify any unavoidable shortfall.
 - MAX is now the default; AUTO requires an explicit request.
 - Enforced 100% measured final-suite wrong-target coverage in MAX, with maximum-scale evidence, constant/cheap-heuristic baselines, a final verdict matrix and fail-closed regeneration.
 - Added per-file logical answer statistics and rejection of all-YES/all-NO multi-answer files when both outcomes are legal; no blanket boolean exemption.

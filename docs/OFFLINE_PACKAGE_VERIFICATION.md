@@ -17,6 +17,7 @@ Use the strongest locally available combination:
 9. Reference/brute differential testing.
 10. Independently recompute per-file and suite answer statistics, verify anti-constant baseline executions and the complete final wrong-target verdict matrix under `docs/MAX_QUALITY_GATE.md`.
     MAX is the default (AUTO explicit opt-in). Require 100% executed final non-sample registered wrong-target kill coverage and MAX-scale killers for all MAX-exposable defects, with zero unresolved survivors. Verify real checker/scorer results, anti-constant baselines, per-file statistics and regeneration evidence under `docs/MAX_QUALITY_GATE.md`.
+    For MAX, independently recompute the `per_file_kill_gate` layer using `docs/MAX_QUALITY_GATE.md`. Check the registry hash, alias proofs, distinct generated WA/TLE approaches and shortfall evidence. Match each non-sample scored ID to one complete row, including small subtasks and fixed slots. Confirm verdicts, repeated timeouts and scorer evidence using the packaged bytes and official limits. Recompute K and N, survivor IDs and `100*K >= 95*N` without rounding. Check all claimed ceilings and best alternatives. Reject missing or duplicate IDs, stale hashes, unverified exceptions or mismatched fields. Separately verify the suite union, MAX-scale witnesses and actual score loss under `max_kill_gate`. Both layers require PASS with evidence.
 11. Benchmarking and reproducibility checks.
 
 No single library is authoritative. The strongest result comes from multiple independent layers.
@@ -84,7 +85,9 @@ BRUTE DIFFERENTIAL OK
    ↓
 PER-FILE OUTPUT DIVERSITY PASSED
    ↓
-FINAL WRONG-TARGET MATRIX VERIFIED (MAX: 100% COVERAGE)
+MAX TARGET POOL AND PER-FILE RATES VERIFIED (95% MINIMUM OR PROVEN EXCEPTION, 100% GOAL)
+   ↓
+FINAL WRONG-TARGET MATRIX VERIFIED (MAX: 100% SUITE COVERAGE)
    ↓
 BENCHMARK OK
    ↓

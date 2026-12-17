@@ -254,10 +254,21 @@
               },
               "checker_evidence": {
                 "type": "string"
+              },
+              "repeat_verdict": {
+                "type": "string"
+              },
+              "repeat_runtime_ms": {
+                "type": "number",
+                "minimum": 0
               }
             },
             "additionalProperties": true
           }
+        },
+        "time_limit_ms": {
+          "type": "number",
+          "exclusiveMinimum": 0
         }
       }
     },
@@ -300,7 +311,107 @@
     },
     "max_scale_evidence": {
       "type": "string"
+    },
+    "difficulty_mode": {
+      "enum": [
+        "MAX",
+        "AUTO"
+      ],
+      "default": "MAX"
+    },
+    "is_sample": {
+      "type": "boolean",
+      "description": "True only for an immutable official sample. Verify against the original sample bytes and scoring contract."
     }
   },
-  "additionalProperties": true
+  "additionalProperties": true,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "difficulty_mode": {
+            "const": "MAX"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "is_sample"
+        ],
+        "if": {
+          "properties": {
+            "is_sample": {
+              "const": false
+            }
+          }
+        },
+        "then": {
+          "required": [
+            "verification"
+          ],
+          "properties": {
+            "verification": {
+              "required": [
+                "time_limit_ms",
+                "wrong_target_verdicts"
+              ],
+              "properties": {
+                "wrong_target_verdicts": {
+                  "minProperties": 1,
+                  "propertyNames": {
+                    "type": "string",
+                    "pattern": "\\S"
+                  },
+                  "additionalProperties": {
+                    "required": [
+                      "runtime_ms",
+                      "checker_evidence"
+                    ],
+                    "properties": {
+                      "verdict": {
+                        "not": {
+                          "const": "UNRESOLVED"
+                        }
+                      },
+                      "checker_evidence": {
+                        "type": "string",
+                        "pattern": "\\S"
+                      }
+                    },
+                    "if": {
+                      "properties": {
+                        "verdict": {
+                          "const": "TLE"
+                        }
+                      }
+                    },
+                    "then": {
+                      "required": [
+                        "repeat_verdict",
+                        "repeat_runtime_ms"
+                      ],
+                      "properties": {
+                        "repeat_verdict": {
+                          "const": "TLE"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "output": {
+              "properties": {
+                "statistics": {
+                  "required": [
+                    "input_sha256"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }

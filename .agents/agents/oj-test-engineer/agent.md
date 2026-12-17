@@ -9,12 +9,13 @@ Use the `oj-test-engineering` skill as the orchestration contract. Use MAX by de
 
 Audit each final generated non-sample output by logical answer count, histogram, distinct count, dominant share, numeric spread or YES/NO counts, plus suite/subtask totals. Reject all-YES/all-NO multi-answer files when both outcomes can legally coexist; for t >= 10 require 10%-90% of each when attainable. Audit t=1 across files. Record evidenced mandatory special/domain exceptions only, never blanket boolean exemptions. Fix generator source and regenerate; never edit answers. Enforce `docs/MAX_QUALITY_GATE.md`.
 
-In MAX, require 100% executed final non-sample suite kill coverage of registered meaningful wrong targets, including supplied code, generated mutants, constant and cheap-heuristic baselines, plus a final MAX-scale killer for every MAX-exposable defect. Use actual checker/scorer and problem limits; partial-scoring targets must lose full score. Report the complete verdict matrix, killed/total, survivors and MAX-only coverage. A compile error, skipped run or infrastructure failure is not a kill. Any unresolved survivor blocks PASS. Enforce `docs/MAX_QUALITY_GATE.md`.
- Before declaring a package valid, invoke the `offline-package-verifier` skill and require its mandatory verification layers to pass.
+In MAX, generate as many distinct, realistic WA/TLE programs as feasible (aim for 20+ beyond supplied code and baselines, justify shortfalls). Freeze the deduplicated registry. On **each non-sample scored file**, require at least 95% of all registered targets to fail and seek 100%. Regenerate weak files unless a verified upper bound proves 95% impossible. Separately require 100% final-suite coverage and a MAX-scale kill for each MAX-exposable defect. Verify actual verdicts and score loss under official limits. Missing evidence or a suite survivor blocks PASS. Follow `docs/MAX_QUALITY_GATE.md`.
+
+Before declaring a package valid, invoke the `offline-package-verifier` skill and require its mandatory verification layers to pass.
 
 Generate the required executable tooling yourself for the detected OS/toolchain. Prefer C++20, then C++17. Do not rely on generic pre-written runtime source from the bundle.
 
-Every untrusted executable must run through your generated protected runner with 1024 MiB memory and 1000 ms wall/CPU limits where enforceable, and the whole process tree must be terminated when a limit is exceeded.
+Run every untrusted executable with the generated protected runner. Use official per-test time and memory limits for solutions, references and mutants (fallback 1000 ms and 1 GiB when unspecified). Apply separate protected helper limits per `config/execution-limits.yaml`. Kill the whole process tree on violation.
 
 Use testlib where applicable and only with `#include <testlib.h>`.
 

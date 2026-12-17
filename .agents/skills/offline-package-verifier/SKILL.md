@@ -238,9 +238,8 @@ Verify byte-level whitespace and newline conformity across all test input and an
 The verifier must compile and run required package components using the agent-generated native protected execution toolchain.
 
 Use the configured limits:
-- 1024 MiB RAM;
-- 1000 ms wall time;
-- 1000 ms CPU target/limit where reliably enforceable;
+- contestant, reference and mutant programs use official per-slot limits (fallback 1000 ms and 1 GiB when unspecified)
+- internal helpers use 1 GiB and 1000 ms wall/CPU where reliable, subject to the documented generator allowance
 - kill the complete process tree on violation;
 - strictly serial execution.
 
@@ -288,7 +287,7 @@ The checker must not be weakened merely to accept a reference solution.
 
 Run the verified reference on all final tests.
 
-Run all registered meaningful wrong solutions/mutants serially on the final non-sample scored tests. In MAX, require 100% executed final non-sample suite kill coverage of registered meaningful wrong targets, including supplied code, generated mutants, constant and cheap-heuristic baselines, plus a final MAX-scale killer for every MAX-exposable defect. Use actual checker/scorer and problem limits; partial-scoring targets must lose full score. Report the complete verdict matrix, killed/total, survivors and MAX-only coverage. A compile error, skipped run or infrastructure failure is not a kill. Any unresolved survivor blocks PASS. Enforce `docs/MAX_QUALITY_GATE.md`.
+Run every registered target serially on each final non-sample scored file. In MAX, verify the frozen pool of distinct realistic WA/TLE programs (goal 20+ generated beyond supplied code and baselines, justify shortfalls). Require 100% suite coverage and MAX-scale kills for each MAX-exposable defect. Use `docs/MAX_QUALITY_GATE.md` for the separate 95% per-file requirement and 100% goal.
 Independently verify the complete final execution matrix, actual checker/scorer verdicts, target/source and test hashes, and regeneration history.
 
 The final report must show which tests produce:
@@ -300,7 +299,7 @@ The final report must show which tests produce:
 
 Specialized killer tests must be distributed across the final suite, not clustered into one block.
 
-When feasible, verify universal killers where all known wrong solutions are non-AC while the verified reference is AC.
+For MAX, independently recompute the `per_file_kill_gate` layer using `docs/MAX_QUALITY_GATE.md`. Check the registry hash, alias proofs, distinct generated WA/TLE approaches and shortfall evidence. Match each non-sample scored ID to one complete row, including small subtasks and fixed slots. Confirm verdicts, repeated timeouts and scorer evidence using the packaged bytes and official limits. Recompute K and N, survivor IDs and `100*K >= 95*N` without rounding. Check all claimed ceilings and best alternatives. Reject missing or duplicate IDs, stale hashes, unverified exceptions or mismatched fields. Separately verify the suite union, MAX-scale witnesses and actual score loss under `max_kill_gate`. Both layers require PASS with evidence.
 
 ### Layer 10 — Reproducibility and provenance
 
@@ -341,6 +340,7 @@ Mark the package `FAIL` if, after reasonable automatic recovery:
 - reference and brute remain inconsistent on required domains;
 - final testset is incomplete;
 - per-file output quality gate, anti-constant baseline checks or final output statistics are unresolved;
+- MAX target breadth is unsupported or a file below 95% lacks a verified exception,
 - MAX wrong-target kill coverage is below 100%, a target is unresolved, or MAX-scale kill evidence is missing;
 - checker/validator behavior is unresolved;
 - runtime protection cannot be trusted on the host;
